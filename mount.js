@@ -36,7 +36,7 @@ function grain(c,x,y,w,h,opacity=1){
     for(let i=0;i<im.data.length;i+=4){
       state=(Math.imul(1664525,state)+1013904223)|0;const n=state>>>24;
       const tone=n<128?9:255;im.data[i]=tone;im.data[i+1]=tone;im.data[i+2]=tone;
-      im.data[i+3]=Math.round(Math.abs(n-128)*.57);
+      im.data[i+3]=Math.round(Math.abs(n-128)*.39);
     }
     g.putImageData(im,0,0);g.lineWidth=.8;
     for(let i=0;i<85;i++){
@@ -56,7 +56,8 @@ function ticketStub(c,x,y,rot,paper,ink,section){
   onAngle(c,x,y,rot,()=>{
     const cut=new Path2D();cut.rect(0,0,335,153);
     for(let v=8;v<153;v+=15){cut.moveTo(0,v-3);cut.arc(0,v,3,-Math.PI/2,Math.PI/2);cut.closePath();}
-    for(const sx of [0,335]){cut.moveTo(sx+13,77);cut.arc(sx,77,13,0,Math.PI*2);cut.closePath();}
+    cut.moveTo(0,64);cut.arc(0,77,13,-Math.PI/2,Math.PI/2);cut.closePath();
+    cut.moveTo(335,90);cut.arc(335,77,13,Math.PI/2,Math.PI*1.5);cut.closePath();
     shade(c,13,2,7,'rgba(13,2,1,.55)',()=>{c.fillStyle=paper;c.fill(cut,'evenodd');});
     c.save();c.clip(cut,'evenodd');box(c,paper,0,0,335,153);grain(c,0,0,335,153,.5);
     c.strokeStyle=ink;c.lineWidth=1.4;c.strokeRect(12,10,311,133);
@@ -100,8 +101,14 @@ function cancellation(c,x,y,angle){
 function postage(c,x,y){
   onAngle(c,x,y,.06,()=>{
     const edge=new Path2D();edge.rect(0,0,119,151);
-    for(let n=6;n<119;n+=10){for(const y of [0,151]){edge.moveTo(n+2.8,y);edge.arc(n,y,2.8,0,Math.PI*2);edge.closePath();}}
-    for(let n=6;n<151;n+=10){for(const x of [0,119]){edge.moveTo(x+2.8,n);edge.arc(x,n,2.8,0,Math.PI*2);edge.closePath();}}
+    for(let n=6;n<119;n+=10){
+      edge.moveTo(n+2.8,0);edge.arc(n,0,2.8,0,Math.PI);edge.closePath();
+      edge.moveTo(n-2.8,151);edge.arc(n,151,2.8,Math.PI,Math.PI*2);edge.closePath();
+    }
+    for(let n=6;n<151;n+=10){
+      edge.moveTo(0,n-2.8);edge.arc(0,n,2.8,-Math.PI/2,Math.PI/2);edge.closePath();
+      edge.moveTo(119,n+2.8);edge.arc(119,n,2.8,Math.PI/2,Math.PI*1.5);edge.closePath();
+    }
     shade(c,3,1,2,'rgba(75,47,27,.40)',()=>{c.fillStyle='#f0dfbb';c.fill(edge,'evenodd');});
     box(c,'#92755b',10,10,99,131);c.strokeStyle='#ead5b0';c.lineWidth=.9;c.strokeRect(14,14,91,123);
     words(c,'STILLROOM',60,34,'bold 12px '+mono,'#eddbb7','center');

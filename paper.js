@@ -1,6 +1,7 @@
 // All dimensions below are in a 640-unit print coordinate system. The same
 // layout is used by the style picker, the full-resolution print and the reel.
 export const styles = [
+  {id:'classic', label:'经典原版', title:'', defaultGrain:0, defaultOpacity:0},
   {id:'cinema', label:'电影票', title:'Matinée', defaultGrain:24},
   {id:'airmail', label:'航空信', title:'Par avion', defaultGrain:35},
   {id:'party', label:'生日格纹', title:'Make a Wish!', defaultGrain:16},
@@ -17,12 +18,14 @@ const fonts={
 // Saturation, contrast, black lift and ink cast for each emulsion. Paper and
 // photo have independent finishes so removing grain restores a clean exposure.
 const emulsions={
+  classic:{saturation:.94,contrast:1.03,lift:1,tint:[2,0,-1]},
   cinema:{saturation:.86,contrast:1.12,lift:-1,tint:[5,1,-4]},
   airmail:{saturation:.70,contrast:.92,lift:7,tint:[8,1,-8]},
   party:{saturation:1.05,contrast:.96,lift:5,tint:[4,-1,1]},
   slide:{saturation:0,contrast:1.22,lift:-3,tint:[2,1,-1]}
 };
 const printSizes={
+  classic:{header:28,footer:28,gap:23,margin:28},
   cinema:{header:225,footer:113,gap:15,margin:48},
   airmail:{header:195,footer:117,gap:23,margin:48},
   party:{header:207,footer:105,gap:40,margin:64},
@@ -221,10 +224,17 @@ function slide(c,h,o,date){
   texture(c,0,0,W,h);
 }
 
-const stocks={cinema:ticket,airmail,party,slide};
+function classic(c,h,o){
+  rect(c,'#f5efdf',0,0,W,h);
+  if(o.caption)title(c,o,28,h-23,W-56,30,'serif','italic','#342c27');
+}
+const stocks={classic,cinema:ticket,airmail,party,slide};
 function mount(c,style,x,y,w,h,idx){
   const num=two(idx+1);
-  if(style==='slide'){
+  if(style==='classic'){
+    rect(c,'#28221f',x-4,y-4,w+8,h+8);
+    return;
+  }else if(style==='slide'){
     const top=y-16,bottom=y+h+28;
     rect(c,'#b6a98c',11,top,618,bottom-top);rect(c,'#d7c9aa',12,top,616,bottom-top-3);
     texture(c,12,top,616,bottom-top-3);
@@ -266,25 +276,28 @@ export function renderPaper(images,settings={},date=new Date(),width=720){
   if(images.length!==4)throw new RangeError('Four exposures are required.');
   const stock=styles.find(item=>item.id===settings.style)||styles[0];
   const opts={style:stock.id,caption:String(settings.caption||'').trim()||stock.title,font:settings.font,
-    size:number(settings.size,100,70,130),opacity:number(settings.opacity,85,0,100),
+    size:number(settings.size,100,70,130),opacity:number(settings.opacity,stock.defaultOpacity??85,0,100),
     exposure:number(settings.exposure,0,-30,30),grain:number(settings.grain,stock.defaultGrain,0,100)};
   const layout=printSizes[stock.id];
   let y=layout.header;
   const frames=images.map(photo=>{
     const image=photo.image||photo,iw=image.naturalWidth||image.videoWidth||image.width,ih=image.naturalHeight||image.videoHeight||image.height;
     if(!iw||!ih)throw new RangeError('Exposure has no image data.');
-    const scale=Math.min((W-2*layout.margin)/iw,592/ih);
+    const fullWidth=(W-2*layout.margin)/iw;
+    const scale=stock.id==='classic'?fullWidth:Math.min(fullWidth,592/ih);
     const w=iw*scale,h=ih*scale,frame={image,x:(W-w)/2,y,w,h};
     y+=h+layout.gap;return frame;
   });
-  const height=y-layout.gap+layout.footer;
+  const captionRoom=stock.id==='classic'&&opts.caption?Math.ceil(32*opts.size/100)+19:0;
+  const height=y-layout.gap+layout.footer+captionRoom;
   const totalWidth=Math.round(number(width,720,48,1600)),ratio=totalWidth/W;
   const sheet=document.createElement('canvas');sheet.width=totalWidth;sheet.height=Math.round(height*ratio);
   const c=sheet.getContext('2d');c.scale(ratio,ratio);c.imageSmoothingQuality='high';
   stocks[stock.id](c,height,opts,dateParts(date));
   frames.forEach(({image,x,y,w,h},i)=>{
     mount(c,stock.id,x,y,w,h,i);
-    const photo=tintedImage(image,Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)),opts,i);
+    const photo=opts.opacity||opts.grain||opts.exposure?
+      tintedImage(image,Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)),opts,i):image;
     c.drawImage(photo,x,y,w,h);
   });
   return sheet;

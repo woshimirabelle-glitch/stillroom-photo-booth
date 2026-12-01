@@ -1,4 +1,44 @@
 import {outputFrame} from './framing.js';
+// Each stock maps grey levels to its red, green and blue print curves. Chroma
+// is added back independently so a lifted black does not wash out skin.
+const stops=[0,64,128,192,255];
+function curveThrough(knots){
+  return value=>{
+    let i=0;while(i<stops.length-2&&value>stops[i+1])i++;
+    const t=(value-stops[i])/(stops[i+1]-stops[i]);
+    return knots[i].map((c,k)=>c+(knots[i+1][k]-c)*t);
+  };
+}
+const stocks={
+  warm:{sat:.26,edge:.10,grain:6.9,curve:v=>[1.04*v+9.69,.966*v+6.375,.85*v+6.12].map(c=>v*.26+c*.74)},
+  silver:{sat:0,edge:.10,grain:6.9,curve:v=>Array(3).fill(Math.max(6,Math.min(250,(v-122.4)*1.085+124.95)))},
+  color:{sat:1,edge:0,grain:0,curve:v=>[v,v,v]},
+  daylight:{sat:.87,edge:.048,grain:4.4,curve:curveThrough([[10,14,16],[68,75,72],[137,145,139],[207,209,195],[255,253,242]])},
+  tungsten:{sat:.90,edge:.14,grain:7.8,curve:curveThrough([[7,10,21],[54,59,77],[132,117,110],[213,180,149],[255,238,208]])},
+  fade:{sat:.58,edge:.045,grain:10,curve:curveThrough([[35,33,42],[83,75,81],[146,132,136],[197,184,177],[242,229,214]])},
+  chrome:{sat:1.15,edge:.12,grain:5.8,curve:curveThrough([[3,8,9],[40,54,52],[122,127,115],[201,201,174],[252,249,226]])}
+};
+const rows=Object.values(stocks),curveAtlas=new Uint8Array(256*8*4);
+rows.forEach((stock,row)=>{
+  stock.row=row;stock.chroma=new Float32Array(256);stock.base=new Float32Array(256*3);
+  for(let v=0;v<256;v++){
+    const values=stock.curve(v);stock.chroma[v]=v*stock.sat;
+    for(let c=0;c<3;c++){
+      const curve=Math.max(0,Math.min(255,Math.round(values[c])));
+      curveAtlas[(row*256+v)*4+c]=curve;
+      stock.base[v*3+c]=curve-stock.chroma[v];
+    }
+    curveAtlas[(row*256+v)*4+3]=255;
+  }
+});
+const noiseWidth=64,noise=new Uint8Array(noiseWidth*noiseWidth);
+let random=879983;
+for(let i=0;i<noise.length;i++){
+  random^=random<<13;random^=random>>>17;random^=random<<5;
+  noise[i]=random>>>24;
+}
+function stockFor(id){return Object.hasOwn(stocks,id)?stocks[id]:stocks.color;}
+
 // Coordinates in the shader are measured in source pixels so a landscape or
 // portrait camera keeps the same facial proportions.
 const vertex = `
@@ -11,7 +51,9 @@ void main(){
 const fragment = `
 precision highp float;
 varying vec2 uv;
-uniform sampler2D frame;
+uniform sampler2D frame, curves, noiseTile;
+uniform vec3 finish;
+uniform vec2 outputSize;
 uniform vec2 size, eyeA, eyeB, nose, mouth, forehead, chin;
 uniform float strength, face, mirror, look, coverage;
 uniform vec2 cheekA, cheekB, jawA, jawB, bridge;
@@ -85,16 +127,12 @@ void main(){
     col+=vec3(1.,.98,.95)*light*mask*strength*(.60+.65*(1.-localLuma));
   }
   float luma=dot(col,vec3(.299,.587,.114));
-  if(look<.5){
-    vec3 warm=vec3(luma*1.04+.038,luma*.966+.025,luma*.85+.024);
-    col=mix(col,warm,.74);
-  }else if(look<1.5){
-    col=vec3(clamp((luma-.48)*1.085+.49,.024,.98));
-  }
-  if(look<1.5){
+  if(abs(look-2.)>.5){
+    vec3 base=texture2D(curves,vec2((clamp(luma,0.,1.)*255.+.5)/256.,(look+.5)/8.)).rgb;
+    col=base+(col-vec3(luma))*finish.x;
     float vignette=smoothstep(.22,.77,length(uv-.5));
-    float grain=fract(sin(mod(dot(floor(st*size),vec2(12.9898,78.233)),6.2831))*43758.5453)-.5;
-    col=col*(1.-.10*vignette)+grain*.027;
+    float grain=texture2D(noiseTile,(floor(uv*outputSize)+.5)/64.).r-.5;
+    col=col*(1.-finish.y*vignette)+grain*finish.z;
   }
   gl_FragColor=vec4(col,1.);
 }`;
@@ -117,10 +155,21 @@ export function makeRenderer(canvas){
   const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
   for(const edge of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,edge,gl.CLAMP_TO_EDGE);
   for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
-  const uniform=Object.fromEntries(['size','strength','face','look','mirror','eyeA','eyeB','nose','mouth','forehead','chin','cheekA','cheekB','jawA','jawB','bridge','coverage'].map(name=>[name,gl.getUniformLocation(program,name)]));
+  function addLookup(unit,name,format,width,height,data,filter,wrap){
+    gl.activeTexture(gl.TEXTURE0+unit);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    for(const edge of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,edge,wrap);
+    for(const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,filter);
+    gl.texImage2D(gl.TEXTURE_2D,0,format,width,height,0,format,gl.UNSIGNED_BYTE,data);
+    gl.uniform1i(gl.getUniformLocation(program,name),unit);
+  }
+  addLookup(1,'curves',gl.RGBA,256,8,curveAtlas,gl.LINEAR,gl.CLAMP_TO_EDGE);
+  addLookup(2,'noiseTile',gl.LUMINANCE,noiseWidth,noiseWidth,noise,gl.NEAREST,gl.REPEAT);
+  gl.activeTexture(gl.TEXTURE0);
+  const uniform=Object.fromEntries(['size','strength','face','look','finish','outputSize','mirror','eyeA','eyeB','nose','mouth','forehead','chin','cheekA','cheekB','jawA','jawB','bridge','coverage'].map(name=>[name,gl.getUniformLocation(program,name)]));
   let texWidth=0,texHeight=0;
   return function draw(source,points,settings){
-    const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;
+    const w=source.videoWidth||source.naturalWidth||source.width,h=source.videoHeight||source.naturalHeight||source.height;
     if(!w||!h) return;
     const {width:cw,height:ch,coverage}=outputFrame(w,h,settings.format);
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
@@ -131,7 +180,10 @@ export function makeRenderer(canvas){
     gl.uniform2f(uniform.size,w,h);gl.uniform1f(uniform.coverage,coverage);
     gl.uniform1f(uniform.strength,settings.beauty/100);gl.uniform1f(uniform.face,points?1:0);
     gl.uniform1f(uniform.mirror,settings.mirror?1:0);
-    gl.uniform1f(uniform.look,{warm:0,silver:1,color:2}[settings.tone]);
+    const stock=stockFor(settings.tone);
+    gl.uniform1f(uniform.look,stock.row);
+    gl.uniform3f(uniform.finish,stock.sat,stock.edge,stock.grain/255);
+    gl.uniform2f(uniform.outputSize,cw,ch);
     if(points){
       const mid=(a,b)=>[(points[a].x+points[b].x)*w/2,(points[a].y+points[b].y)*h/2];
       for(const [key,a,b] of [['eyeA',33,133],['eyeB',362,263],['nose',1,1],['mouth',13,14],['forehead',10,10],['chin',152,152],['cheekA',50,101],['cheekB',280,330],['jawA',172,136],['jawB',397,365],['bridge',168,168]]){
@@ -139,6 +191,54 @@ export function makeRenderer(canvas){
       }
     }
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  };
+}
+// WebGL and Canvas use the same stock curves, texture tile and output framing.
+export function make2DRenderer(canvas){
+  const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+  let vignette=null;
+  return function draw(source,_points,settings){
+    const w=source.videoWidth||source.naturalWidth||source.width;
+    const h=source.videoHeight||source.naturalHeight||source.height;
+    if(!w||!h)return;
+    const {width,height,coverage}=outputFrame(w,h,settings.format);
+    if(canvas.width!==width||canvas.height!==height){
+      canvas.width=width;canvas.height=height;vignette=null;
+    }
+    const imageWidth=width/coverage,margin=(width-imageWidth)/2;
+    ctx.fillStyle='#1b1614';ctx.fillRect(0,0,width,height);
+    ctx.save();
+    if(settings.mirror){ctx.translate(width,0);ctx.scale(-1,1);}
+    ctx.drawImage(source,margin,0,imageWidth,height);ctx.restore();
+    const stock=stockFor(settings.tone);
+    if(stock===stocks.color)return;
+    if(!vignette){
+      // Only recompute the radial mask when the sensor or selected aspect changes.
+      vignette=new Uint8Array(width*height);
+      const xSquared=Float32Array.from({length:width},(_,x)=>((x+.5)/width-.5)**2);
+      for(let y=0;y<height;y++){
+        const ySquared=((y+.5)/height-.5)**2;
+        for(let x=0;x<width;x++){
+          const t=Math.max(0,Math.min(1,(Math.sqrt(xSquared[x]+ySquared)-.22)/.55));
+          vignette[y*width+x]=Math.round(255*t*t*(3-2*t));
+        }
+      }
+    }
+    const left=Math.max(0,Math.ceil(margin-.5)),right=Math.min(width,Math.ceil(margin+imageWidth-.5));
+    const frame=ctx.getImageData(left,0,right-left,height),data=frame.data;
+    const {base,chroma}=stock,falloff=stock.edge/255,grain=stock.grain/255;
+    let p=0;
+    for(let y=0;y<height;y++){
+      const row=y*width,tileY=(y&63)*noiseWidth;
+      for(let x=left;x<right;x++,p+=4){
+        const r=data[p],g=data[p+1],b=data[p+2],i=((77*r+150*g+29*b+128)>>8)*3;
+        const light=1-vignette[row+x]*falloff,n=(noise[tileY+(x&63)]-127.5)*grain;
+        data[p]=(chroma[r]+base[i])*light+n;
+        data[p+1]=(chroma[g]+base[i+1])*light+n;
+        data[p+2]=(chroma[b]+base[i+2])*light+n;
+      }
+    }
+    ctx.putImageData(frame,left,0);
   };
 }
 export async function makeTracker(){
@@ -151,7 +251,7 @@ export async function makeTracker(){
   });
   const small=document.createElement('canvas'),ctx=small.getContext('2d',{willReadFrequently:true});
   return function detect(source){
-    const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;
+    const w=source.videoWidth||source.naturalWidth||source.width,h=source.videoHeight||source.naturalHeight||source.height;
     if(!w||!h)return null;
     const scale=Math.min(1,640/Math.max(w,h)),dw=Math.round(w*scale),dh=Math.round(h*scale);
     if(dw!==small.width||dh!==small.height){small.width=dw;small.height=dh;}

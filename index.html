@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f4ec"><title>Stillroom · 复古自拍亭</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=7">
 </head>
 <body>
 <header><span class="wordmark" lang="en">Stillroom</span><button id="guideOpen" class="link">拍摄指南 <span aria-hidden="true">↗</span></button></header>
@@ -22,7 +22,7 @@
 </div><div class="rail lower" aria-hidden="true"><span>▶ &nbsp;<span id="filmNo">01</span></span><span>35 MM &nbsp; ◁</span></div></div>
 <div class="caption" aria-live="polite"><span id="status">样片预览</span><span class="counter"><span id="total">0</span> / 4</span></div>
 <p id="notice" role="status"></p>
-<button id="openReel" class="dispense-link"><img src="./assets/print-preview.jpg" alt=""><span><b>取片口</b><small id="reelLabel">预览四款相纸</small></span><span class="reel-arrow" aria-hidden="true">↗</span></button>
+<button id="openReel" class="dispense-link"><img src="./assets/print-preview.jpg" alt=""><span><b>取片口</b><small id="reelLabel">预览五款相纸</small></span><span class="reel-arrow" aria-hidden="true">↗</span></button>
 <div id="results" hidden>
 <div class="results-head"><h2>本组相纸</h2><button class="link" id="reopenPaper">查看相纸 ↗</button></div>
 <div id="resultSaved" hidden><img id="finalPreview" alt="已冲印的四格分享图"></div>
@@ -31,13 +31,19 @@
 <section class="controls" aria-labelledby="settingsTitle">
 <h2 id="settingsTitle">拍摄设置</h2>
 <fieldset id="tones"><legend>胶片色调</legend><div class="choices">
-<button type="button" data-tone="warm" aria-pressed="true"><span class="thumb warm"></span>暖棕</button><button type="button" data-tone="silver" aria-pressed="false"><span class="thumb silver"></span>银盐</button><button type="button" data-tone="color" aria-pressed="false"><span class="thumb color"></span>原色</button>
+<button type="button" data-tone="warm" aria-pressed="true" title="低饱和暖棕"><canvas class="thumb warm" width="192" height="108" aria-hidden="true"></canvas>暖棕</button>
+<button type="button" data-tone="silver" aria-pressed="false" title="银盐黑白"><canvas class="thumb silver" width="192" height="108" aria-hidden="true"></canvas>银盐</button>
+<button type="button" data-tone="daylight" aria-pressed="false" title="柔和日光与暖肤色"><canvas class="thumb daylight" width="192" height="108" aria-hidden="true"></canvas>日光负片</button>
+<button type="button" data-tone="tungsten" aria-pressed="false" title="冷调阴影与暖高光"><canvas class="thumb tungsten" width="192" height="108" aria-hidden="true"></canvas>钨光夜景</button>
+<button type="button" data-tone="fade" aria-pressed="false" title="抬起黑位，淡化色彩"><canvas class="thumb fade" width="192" height="108" aria-hidden="true"></canvas>褪色印相</button>
+<button type="button" data-tone="chrome" aria-pressed="false" title="浓色与深黑"><canvas class="thumb chrome" width="192" height="108" aria-hidden="true"></canvas>反转胶片</button>
+<button type="button" data-tone="color" aria-pressed="false" title="保留原有色彩"><canvas class="thumb color" width="192" height="108" aria-hidden="true"></canvas>原色</button>
 </div></fieldset>
 <div class="beauty"><div class="range-label"><label for="beauty">骨相美</label><button id="compare" class="compare" aria-label="按住对比原脸">按住对比</button><output for="beauty" id="amount">55%</output></div>
 <input id="beauty" type="range" min="0" max="100" value="55" aria-describedby="beautyNote"><p id="beautyNote" class="sub">颧面柔光 · 鼻梁明暗 · 下颌层次</p></div>
 <fieldset id="formats"><legend>取景画幅</legend><div class="segments"><button data-format="landscape" aria-pressed="false">横屏 16:9</button><button data-format="portrait" aria-pressed="false">竖屏 9:16</button><button data-format="native" aria-pressed="false">原画幅</button></div></fieldset>
 <fieldset id="people"><legend>一起入镜</legend><div class="segments"><button data-people="1" aria-pressed="true">单人</button><button data-people="2" aria-pressed="false">双人</button></div></fieldset>
-<fieldset id="timers"><legend>每张倒计时</legend><div class="segments"><button data-time="5" aria-pressed="false">5 秒</button><button data-time="10" aria-pressed="true">10 秒</button></div></fieldset>
+<fieldset id="timers"><legend>自动连拍间隔</legend><div class="segments"><button data-time="4" aria-pressed="false">4 秒</button><button data-time="5" aria-pressed="true">5 秒</button><button data-time="10" aria-pressed="false">10 秒</button></div></fieldset>
 <label class="switchrow"><span>屏幕常亮 <small id="awakeStatus" role="status"></small></span><input type="checkbox" id="keepAwake" checked role="switch" aria-label="屏幕常亮" aria-describedby="awakeStatus"><span class="switch"></span></label>
 <label class="switchrow">屏幕柔闪<input type="checkbox" id="flash" checked role="switch"><span class="switch"></span></label>
 <div class="soundline"><label class="switchrow">快门与过片声<input type="checkbox" id="sound" checked role="switch"><span class="switch"></span></label><button class="audition" id="audition" aria-label="试听快门与过片声">试听 ▷</button></div>
@@ -48,7 +54,7 @@
 </section>
 </div></main>
 <dialog id="guide"><div class="guide-head"><h2>拍摄指南</h2><button class="close" aria-label="关闭指南">×</button></div>
-<ol><li><strong>先看腰线。</strong>把电脑垫到接近眼睛的高度，往后坐，直到头顶、肩膀和腰都进入预览框。横竖屏都保留镜头高度。把头顶对齐上方参考线，下方看见腰线，再开始。窄画幅会收掉左右两侧，原画幅保留整个视野。</li><li><strong>准备好再开始。</strong>每组四张，每张都有完整倒计时。想慢一点可以选 10 秒，拍摄中也可以暂停换姿势。</li><li><strong>调到像自己。</strong>骨相美会随脸调整颧面、鼻梁和下颌光影，保留皮肤纹理。按住对比即可看原脸，银盐是黑白，暖棕保留暖调。</li><li><strong>带走相片。</strong>四张拍完后可选相纸、调标题和胶片效果。确认出片后可下载分享图、四格竖条或出片短片。换一种纸要重新拍一组。背景歌曲可在拍摄时点播，短片可带出纸机声。相机画面只在本机处理，刷新页面会清空这组相片。</li></ol>
+<ol><li><strong>先看腰线。</strong>把电脑垫到接近眼睛的高度，往后坐，直到头顶、肩膀和腰都进入预览框。横竖屏都保留镜头高度。把头顶对齐上方参考线，下方看见腰线，再开始。窄画幅会收掉左右两侧，原画幅保留整个视野。</li><li><strong>准备好再开始。</strong>按一次「开始自动连拍」，默认每隔 5 秒自动拍一张，共四张。想慢一点可以选 10 秒，拍摄中也可以暂停换姿势。</li><li><strong>调到像自己。</strong>骨相美会随脸调整颧面、鼻梁和下颌光影，保留皮肤纹理。按住对比即可看原脸，银盐是黑白，暖棕保留暖调。</li><li><strong>带走相片。</strong>四张拍完后可选相纸、调标题和胶片效果。确认出片后可下载分享图、四格竖条或出片短片。换一种纸要重新拍一组。背景歌曲可在拍摄时点播，短片可带出纸机声。相机画面只在本机处理，刷新页面会清空这组相片。</li></ol>
 <button class="primary closeGuide">回到自拍亭</button></dialog>
 <dialog id="paperDialog" aria-labelledby="paperHeading">
 <header class="paper-head"><div><i lang="en">Stillroom</i><h2 id="paperHeading">选纸出片</h2></div><button id="closePaper" class="close" aria-label="收起相纸">×</button></header>
@@ -80,5 +86,5 @@
 <button id="restoreMusic" class="link" hidden>切回 Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
 <button id="musicBack" class="primary">收起播放器</button></dialog>
 <div id="flashLight" aria-hidden="true"></div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=7"></script>
 </body></html>

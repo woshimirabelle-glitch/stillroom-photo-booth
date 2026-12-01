@@ -1,8 +1,7 @@
-import {makeRenderer,makeTracker} from './portrait.js';
+import {makeRenderer,makeTracker,make2DRenderer} from './portrait.js?v=7';
 import {unlockAudio,tick,shutter} from './sound.js';
-import {outputFrame} from './framing.js';
 import {setupReel} from './reel.js';
-import {setupPrintroom} from './printroom.js';
+import {setupPrintroom} from './printroom.js?v=7';
 import {countSet} from './counts.js';
 
 const $=id=>document.getElementById(id);
@@ -11,14 +10,14 @@ let preview=$('preview'),draw,tracker,trackState='loading',points=null;
 let source=poster,mode='sample',phase='idle',cameraStream=null,epoch=0;
 let images=[],frameId=0,lastFrame=-1,lastDetect=-Infinity,lastVideoTime=-1;
 let captureTimer=0,flashTimer=0,lastSecond=-1,deadline=0,flashStarted=false;
-let framing='',manualPose=false;
+let framing='';
 const devicePortrait=matchMedia('(orientation: portrait) and (max-width: 900px)');
 let formatChosen=false,comparing=false,finishedSheet=null;
-const settings={tone:'warm',time:10,beauty:55,mirror:false,format:devicePortrait.matches?'portrait':'landscape'};
+const settings={tone:'warm',time:5,beauty:55,mirror:false,format:devicePortrait.matches?'portrait':'landscape'};
 const pressed=(button,value)=>button.setAttribute('aria-pressed',String(value));
 const message=text=>{$('notice').textContent=text;};
 const primaryText=text=>{$('primary').querySelector('span').textContent=text;};
-const toneStock={warm:'S · 01',silver:'S · 02',color:'S · 03'};
+const toneStock={warm:'01',silver:'02',color:'03',daylight:'04',tungsten:'05',fade:'06',chrome:'07'};
 let partySize=1,sessionPeople=1,sessionId=null,capturedAt;
 let fallback=false;
 try{draw=makeRenderer(preview);}catch(error){console.warn('Portrait renderer',error);}
@@ -26,17 +25,7 @@ if(!draw){
   fallback=true;trackState='unavailable';
   const replacement=document.createElement('canvas');
   replacement.id='preview';replacement.hidden=true;preview.replaceWith(replacement);preview=replacement;
-  const ctx=preview.getContext('2d');
-  draw=(src,_points,opt)=>{
-    const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight;
-    if(!w||!h)return;
-    const {width,height,coverage}=outputFrame(w,h,opt.format);
-    if(preview.width!==width||preview.height!==height){preview.width=width;preview.height=height;}
-    ctx.fillStyle='#1b1614';ctx.fillRect(0,0,width,height);
-    ctx.save();ctx.filter={warm:'sepia(.68) saturate(.75)',silver:'grayscale(1)',color:'none'}[opt.tone];
-    if(opt.mirror){ctx.translate(preview.width,0);ctx.scale(-1,1);}
-    const imageWidth=width/coverage;ctx.drawImage(src,(width-imageWidth)/2,0,imageWidth,height);ctx.restore();
-  };
+  draw=make2DRenderer(preview);
 }
 function beautyStatus(){
   let label='颧面柔光 · 鼻梁明暗 · 下颌层次';
@@ -59,9 +48,8 @@ function detect(now,force=false){
     const next=points?(close?'close':'wide'):'unknown';
     if(next!==framing){
       framing=next;
-      if(phase==='ready')message(close?'脸离镜头有点近。按下开始后，往后挪到腰线入镜。':'头顶对齐上方参考线，下方看到腰线就可以拍了。');
+      if(phase==='ready')message(close?'想拍半身，可以再坐远一点，让腰线入镜。':'头顶对齐上方参考线，下方看到腰线就可以拍了。');
     }
-    if(phase==='aligning'&&next==='wide')beginPose();
   }
   beautyStatus();
 }
@@ -84,6 +72,16 @@ function loop(now){
   frameId=requestAnimationFrame(loop);
 }
 const sampleReady=poster.decode().catch(()=>{});
+sampleReady.then(()=>{
+  if(!poster.naturalWidth)return;
+  const tile=document.createElement('canvas');
+  tile.width=192;tile.height=108;
+  const cropHeight=Math.min(poster.naturalHeight,poster.naturalWidth*tile.height/tile.width);
+  tile.getContext('2d').drawImage(poster,0,(poster.naturalHeight-cropHeight)*.37,poster.naturalWidth,cropHeight,0,0,tile.width,tile.height);
+  for(const button of $('tones').querySelectorAll('[data-tone]')){
+    make2DRenderer(button.querySelector('canvas'))(tile,null,{tone:button.dataset.tone,format:'native',mirror:false});
+  }
+});
 sampleReady.then(()=>{if(source===poster&&phase!=='done'){paint();}});
 if(!fallback)makeTracker().then(ready=>{
   tracker=ready;trackState='ready';
@@ -96,8 +94,7 @@ function update(){
   const words={
     idle:['样片预览','开启相机','用样片试拍'],
     opening:['正在连接相机…','正在开启…','取消'],
-    ready:[sample?'样片试拍 · 已准备':'实时取景 · 确认头顶和腰线','开始拍四张',sample?'返回':'关闭相机'],
-    aligning:['等待半身入镜','按当前构图拍','结束本组'],
+    ready:[sample?'样片试拍 · 已准备':'实时取景 · 确认头顶和腰线','开始自动连拍',sample?'返回':'关闭相机'],
     counting:[(sample?'样片试拍':'拍摄中')+' · 第 '+shot+' 张','暂停拍摄','结束本组'],
     paused:['已暂停 · 第 '+shot+' 张','继续拍摄','结束本组'],
     done:[sample?'样片试拍完成':'本组已拍好',sample?'开启我的相机':'再拍一组',sample?'再试一次样片':'返回取景台']
@@ -105,15 +102,15 @@ function update(){
   $('status').textContent=words[0];primaryText(words[1]);$('secondary').textContent=words[2];
   $('primary').disabled=phase==='opening';$('total').textContent=String(images.length);
   $('filmNo').textContent=String(Math.min(4,Math.max(1,phase==='done'?4:shot))).padStart(2,'0');
-  $('tones').disabled=phase==='done';$('timers').disabled=['aligning','counting','paused','done'].includes(phase);
-  $('formats').disabled=['aligning','counting','paused','done'].includes(phase);
-  $('openReel').disabled=['aligning','counting','paused','opening'].includes(phase);
-  $('people').disabled=$('countMe').disabled=['counting','aligning','paused','done'].includes(phase);
-  $('reelLabel').textContent=finishedSheet?'查看本组相纸和取片视频':paperRoom.hasSession()?'继续选纸':'预览四款相纸';
+  $('tones').disabled=phase==='done';$('timers').disabled=['counting','paused','done'].includes(phase);
+  $('formats').disabled=['counting','paused','done'].includes(phase);
+  $('openReel').disabled=['counting','paused','opening'].includes(phase);
+  $('people').disabled=$('countMe').disabled=['counting','paused','done'].includes(phase);
+  $('reelLabel').textContent=finishedSheet?'查看本组相纸和取片视频':paperRoom.hasSession()?'继续选纸':'预览五款相纸';
   $('countdown').hidden=phase!=='counting'&&phase!=='paused';
-  $('mobileControl').hidden=!['idle','ready','aligning','counting','paused'].includes(phase);
-  $('mobileControl').textContent=phase==='idle'?'开启相机':phase==='ready'?'开始拍四张':phase==='aligning'?'按当前构图拍':phase==='paused'?'继续':'暂停';
-  $('bodyGuide').hidden=mode!=='camera'||!['ready','aligning','counting','paused'].includes(phase);
+  $('mobileControl').hidden=!['idle','ready','counting','paused'].includes(phase);
+  $('mobileControl').textContent=phase==='idle'?'开启相机':phase==='ready'?'开始自动连拍':phase==='paused'?'继续':'暂停';
+  $('bodyGuide').hidden=mode!=='camera'||!['ready','counting','paused'].includes(phase);
   beautyStatus();
 }
 function clearTiming(){
@@ -154,7 +151,7 @@ async function openCamera(){
     mode='camera';source=video;settings.mirror=acquired.getVideoTracks()[0].getSettings().facingMode!=='environment';
     points=null;lastDetect=-Infinity;
     acquired.getVideoTracks()[0].addEventListener('ended',()=>{if(cameraStream===acquired)showIdle('相机连接已断开，可以重新开启。');},{once:true});
-    phase='ready';framing='';message('先往后坐到腰线入镜。准备好后，点「开始拍四张」。');
+    phase='ready';framing='';message('先往后坐到腰线入镜。准备好后，点「开始自动连拍」。');
     paint(true);frameId=requestAnimationFrame(loop);update();
     if(matchMedia('(max-width:740px)').matches)aperture.scrollIntoView({block:'center'});
   }catch(error){
@@ -171,29 +168,21 @@ function startSet(){
   if(!paint(true))return;
   comparing=false;finishedSheet=null;reel.clear();paperRoom.reset();images=[];$('results').hidden=true;
   sessionPeople=partySize;sessionId=mode==='camera'&&$('countMe').checked&&crypto.randomUUID?crypto.randomUUID():null;capturedAt=new Date();
-  requestPose();
+  beginPose();
   if(matchMedia('(max-width:740px)').matches)aperture.scrollIntoView({block:'center'});
 }
-function requestPose(){
-  manualPose=false;
-  if(mode==='camera'&&tracker&&framing==='close'){
-    clearTiming();phase='aligning';
-    message('往后挪，直到肩膀、手和腰线入镜。距离合适后自动开始倒计时。');update();return;
-  }
-  beginPose();
-}
-function beginPose(){
+function beginPose(started=performance.now()){
   message('');
-  clearTiming();phase='counting';lastSecond=-1;flashStarted=false;
-  deadline=performance.now()+settings.time*1000;
+  phase='counting';lastSecond=-1;flashStarted=false;
+  deadline=started+settings.time*1000;
   $('poseLabel').textContent='第 '+(images.length+1)+' 张 / 共 4 张';update();step();
 }
 function step(){
   if(phase!=='counting')return;
   const remaining=deadline-performance.now(),second=Math.max(1,Math.ceil(remaining/1000));
   if(remaining<=0){
+    const shotTime=performance.now();
     if(!paint(true)){showIdle('画面中断，请重新开启相机。');return;}
-    if(mode==='camera'&&tracker&&framing==='close'&&!manualPose){requestPose();return;}
     const image=takeFrame();images.push({image});
     if($('sound').checked)shutter();
     flashTimer=setTimeout(()=>$('flashLight').classList.remove('on'),120);
@@ -204,7 +193,7 @@ function step(){
       message('四张已拍好。选好相纸，就可以出片。');update();
       return;
     }
-    $('poseLabel').textContent='换个姿势';captureTimer=setTimeout(requestPose,1050);return;
+    beginPose(shotTime);return;
   }
   if(second!==lastSecond){$('seconds').textContent=String(second);lastSecond=second;if(second<=3&&$('sound').checked)tick();}
   if(!flashStarted&&remaining<=190){flashStarted=true;if($('flash').checked)$('flashLight').classList.add('on');}
@@ -218,8 +207,7 @@ function runPrimary(){
   if(phase==='idle'||phase==='done')openCamera();
   else if(phase==='ready')startSet();
   else if(phase==='counting')pause();
-  else if(phase==='aligning'){manualPose=true;beginPose();}
-  else if(phase==='paused')requestPose();
+  else if(phase==='paused')beginPose();
 }
 function runSecondary(){
   if($('sound').checked)unlockAudio();
@@ -306,7 +294,7 @@ $('restoreMusic').onclick=()=>{
 };
 $('tones').onclick=event=>{
   const choice=event.target.closest('[data-tone]');if(!choice)return;
-  settings.tone=choice.dataset.tone;$('stock').textContent=toneStock[settings.tone];
+  settings.tone=choice.dataset.tone;$('stock').textContent='S · '+toneStock[settings.tone];
   for(const btn of $('tones').querySelectorAll('button'))pressed(btn,btn===choice);
   paint();
 };
@@ -319,11 +307,11 @@ $('audition').onclick=async()=>{await unlockAudio();shutter();};
 $('sound').onchange=()=>{if($('sound').checked)unlockAudio();};
 $('primary').onclick=runPrimary;$('secondary').onclick=runSecondary;
 const mobileControl=document.createElement('button');mobileControl.id='mobileControl';mobileControl.onclick=runPrimary;mobileControl.hidden=true;aperture.append(mobileControl);
-$('guideOpen').onclick=()=>{if(phase==='counting'||phase==='aligning')pause();$('guide').showModal();};
+$('guideOpen').onclick=()=>{if(phase==='counting')pause();$('guide').showModal();};
 for(const btn of $('guide').querySelectorAll('button'))btn.onclick=()=>$('guide').close();
 $('guide').onclick=event=>{if(event.target===$('guide'))$('guide').close();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){
-  if(phase==='counting'||phase==='aligning')pause();
+  if(phase==='counting')pause();
   if(phase==='opening')showIdle();
 }});
 window.addEventListener('pagehide',()=>{epoch++;clearTiming();releaseCamera();});

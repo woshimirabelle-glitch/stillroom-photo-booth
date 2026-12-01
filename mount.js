@@ -1,5 +1,4 @@
-// Four physical settings for the share print. The only photograph drawn onto
-// these surfaces is the already-developed strip supplied by the booth.
+// The only photograph drawn onto these surfaces is the developed strip.
 const W=1080,H=1350;
 const serif='Georgia, "Songti SC", serif', mono='"Courier New", monospace';
 const sans='"Helvetica Neue", Arial, sans-serif';
@@ -205,12 +204,24 @@ function slide(c){
   });
   slideMount(c,-122,45,-.18);slideMount(c,946,1018,.32);
 }
-const designs={cinema,airmail:airMail,party,slide};
+function classic(c){
+  box(c,linear(c,0,0,W,H,[[0,'#c8bfb0'],[.48,'#b2a798'],[1,'#a5998b']]),0,0,W,H);
+  // A neutral bookcloth album with a shallow binding groove and deckled endpaper.
+  for(let x=12;x<W;x+=5)stroke(c,'rgba(255,246,225,.09)',x,0,x,H,.7);
+  for(let y=6;y<H;y+=4)stroke(c,'rgba(74,55,43,.06)',0,y,W,y,.8);
+  grain(c,0,0,W,H,.50);
+  box(c,linear(c,24,0,47,0,[[0,'#b2a79a00'],[.47,'#64554739'],[.55,'#efe7d435'],[1,'#b2a79a00']]),24,0,23,H);
+  onAngle(c,W-22,0,.007,()=>{
+    box(c,'#ded4c1',0,-14,60,H+28);
+    for(let x=4;x<30;x+=4)stroke(c,'#bcae99',x,-14,x,H+14,.8);
+  });
+}
+const designs={classic,cinema,airmail:airMail,party,slide};
 export function mountedPrint(strip,style){
   const id=typeof style==='string'?style:style?.id;
-  const stock=Object.hasOwn(designs,id)?id:'cinema',out=document.createElement('canvas');out.width=W;out.height=H;
+  const stock=Object.hasOwn(designs,id)?id:'classic',out=document.createElement('canvas');out.width=W;out.height=H;
   const c=out.getContext('2d',{alpha:false});designs[stock](c);vignette(c);
-  const angles={cinema:-.024,airmail:.027,party:-.017,slide:.020};
+  const angles={classic:-.008,cinema:-.024,airmail:.027,party:-.017,slide:.020};
   const angle=angles[stock],sin=Math.abs(Math.sin(angle)),cos=Math.cos(angle);
   const sw=strip.naturalWidth||strip.width,sh=strip.naturalHeight||strip.height;
   const scale=Math.min((H-48)/(sh*cos+sw*sin),(W-96)/(sw*cos+sh*sin)),pw=sw*scale,ph=sh*scale;

@@ -1,5 +1,5 @@
-import {styles,renderPaper} from './paper.js';
-import {mountedPrint} from './mount.js';
+import {styles,renderPaper} from './paper.js?v=7';
+import {mountedPrint} from './mount.js?v=7';
 
 const $=id=>document.getElementById(id);
 function saveLink(link,url,name){link.href=url;link.download=name;}
@@ -18,8 +18,10 @@ export function setupPrintroom({onSeal,onReel}){
   function queuePaint(){cancelAnimationFrame(pending);pending=requestAnimationFrame(paint);}
   function select(key){
     if(locked||saving)return;
-    style=key;const stock=styles.find(s=>s.id===key);
-    $('paper-grain').value=stock.defaultGrain;$('paper-caption').placeholder=stock.title;
+    const stock=styles.find(s=>s.id===key);
+    if(style==='classic'||key==='classic')$('paper-opacity').value=stock.defaultOpacity??85;
+    style=key;
+    $('paper-grain').value=stock.defaultGrain;$('paper-caption').placeholder=stock.title||'可选题字';
     for(const btn of picker.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.style===key));
     queuePaint();
   }

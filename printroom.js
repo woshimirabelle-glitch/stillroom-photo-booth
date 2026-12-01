@@ -1,27 +1,7 @@
 import {styles,renderPaper} from './paper.js';
+import {mountedPrint} from './mount.js';
 
 const $=id=>document.getElementById(id);
-const backdrops={cinema:['#84332d','#52251e'],airmail:['#beb09b','#80694d'],party:['#d5b9aa','#ad8678'],slide:['#55534b','#302f2c']};
-
-// A single trimmed strip on a portrait mount fits a social feed without cropping.
-function mountedPrint(strip,style){
-  const card=document.createElement('canvas');card.width=1080;card.height=1350;
-  const c=card.getContext('2d'),[top,bottom]=backdrops[style];
-  const shade=c.createLinearGradient(0,0,1080,1350);shade.addColorStop(0,top);shade.addColorStop(1,bottom);
-  c.fillStyle=shade;c.fillRect(0,0,1080,1350);
-  const tile=document.createElement('canvas');tile.width=tile.height=96;
-  const t=tile.getContext('2d'),grain=t.createImageData(96,96);let seed=42;
-  for(let i=0;i<grain.data.length;i+=4){
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-    grain.data[i]=grain.data[i+1]=grain.data[i+2]=seed%2?40:250;
-    grain.data[i+3]=(seed>>>24)%24;
-  }
-  t.putImageData(grain,0,0);c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,1080,1350);
-  const scale=Math.min(952/strip.width,1292/strip.height),w=strip.width*scale,h=strip.height*scale;
-  c.translate(540,675);c.rotate(-.013);c.shadowColor='#1e151680';c.shadowBlur=22;c.shadowOffsetX=6;c.shadowOffsetY=11;
-  c.imageSmoothingQuality='high';c.drawImage(strip,-w/2,-h/2,w,h);
-  return card;
-}
 function saveLink(link,url,name){link.href=url;link.download=name;}
 function jpeg(canvas){return new Promise((ok,fail)=>canvas.toBlob(blob=>blob?ok(blob):fail(Error('编码失败')),'image/jpeg',.95));}
 export function setupPrintroom({onSeal,onReel}){

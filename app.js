@@ -248,6 +248,8 @@ $('retakePaper').onclick=()=>{$('paperDialog').close();openCamera();};
 $('people').onclick=e=>{
   const button=e.target.closest('[data-people]');if(!button)return;
   partySize=Number(button.dataset.people);for(const b of $('people').querySelectorAll('button'))pressed(b,b===button);
+  if(!formatChosen)setFormat(partySize===2?'native':devicePortrait.matches?'portrait':'landscape');
+  if(partySize===2)message('两人并肩站好，确认两侧肩膀和手势都在取景框内。');
 };
 $('openReel').onclick=async()=>{
   if(paperRoom.hasSession()){paperRoom.open();return;}
@@ -268,7 +270,7 @@ function setFormat(value){
   if(phase!=='done')paint();
 }
 $('formats').onclick=event=>{const opt=event.target.closest('[data-format]');if(opt){formatChosen=true;setFormat(opt.dataset.format);}};
-devicePortrait.addEventListener('change',()=>{if(!formatChosen&&['idle','ready'].includes(phase))setFormat(devicePortrait.matches?'portrait':'landscape');});
+devicePortrait.addEventListener('change',()=>{if(!formatChosen&&['idle','ready'].includes(phase))setFormat(partySize===2?'native':devicePortrait.matches?'portrait':'landscape');});
 setFormat(settings.format);
 function compare(active){
   comparing=active;$('compare').classList.toggle('held',active);beautyStatus();if(phase!=='done')paint();

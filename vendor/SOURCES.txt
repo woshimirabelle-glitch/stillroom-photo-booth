@@ -1,0 +1,11 @@
+Google MediaPipe Tasks Vision for the web
+@mediapipe/tasks-vision 0.10.22-rc.20250304
+Runtime and WebAssembly files are distributed unchanged.
+https://www.npmjs.com/package/@mediapipe/tasks-vision
+https://github.com/google-ai-edge/mediapipe
+
+Google MediaPipe Face Landmarker, float16 bundle version 1
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+
+Stillroom uses local landmark coordinates to apply its own portrait adjustments.

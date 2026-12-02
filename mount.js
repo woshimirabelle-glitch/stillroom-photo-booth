@@ -110,7 +110,7 @@ function postage(c,x,y){
     }
     shade(c,3,1,2,'rgba(75,47,27,.40)',()=>{c.fillStyle='#f0dfbb';c.fill(edge,'evenodd');});
     box(c,'#92755b',10,10,99,131);c.strokeStyle='#ead5b0';c.lineWidth=.9;c.strokeRect(14,14,91,123);
-    words(c,'STILLROOM',60,34,'bold 12px '+mono,'#eddbb7','center');
+    words(c,'PHOTO BOOTH',60,34,'bold 11px '+mono,'#eddbb7','center');
     // A setting sun and flight path, engraved in parallel lines.
     for(let i=0;i<17;i++){
       const py=51+i*2.5,span=Math.sqrt(Math.max(0,22**2-(py-72)**2));
@@ -226,7 +226,7 @@ function festiveBackdrop(c,image){
   box(c,shade,0,H*.73,W,H*.27);
   c.strokeStyle='rgba(236,208,151,.65)';c.lineWidth=1.5;c.strokeRect(24,24,W-48,H-48);
   c.save();c.fillStyle='#f3dfb9';c.textAlign='center';c.font='italic 42px Baskerville, Georgia, serif';
-  c.fillText('Christmas at Stillroom',W/2,H-55);c.restore();
+  c.fillText('Last Christmas Photo Booth',W/2,H-55);c.restore();
 }
 export function mountedPrint(strip,style,holidayImage){
   const id=typeof style==='string'?style:style?.id;

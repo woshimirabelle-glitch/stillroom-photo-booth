@@ -1,6 +1,6 @@
 import {t} from './locale.js?v=8';
-import {styles,renderPaper} from './paper.js?v=8';
-import {mountedPrint} from './mount.js?v=8';
+import {styles,renderPaper} from './paper.js?v=9';
+import {mountedPrint} from './mount.js?v=9';
 
 const $=id=>document.getElementById(id);
 const englishPapers={classic:'Classic',cinema:'Cinema Ticket',airmail:'Air Mail',party:'Birthday Gingham',slide:'Black & White Slides'};
@@ -84,7 +84,7 @@ export function setupPrintroom({onSeal,onReel}){
       const card=holidayImage?mountedPrint(sheet,s.style,holidayImage):mountedPrint(sheet,s.style);
       const [paperBlob,cardBlob]=await Promise.all([jpeg(sheet),jpeg(card)]);
       if(run!==version)return;
-      const stock=styles.find(t=>t.id===s.style),name='Stillroom-'+paperName(stock);
+      const stock=styles.find(t=>t.id===s.style),name='Last Christmas Photo Booth-'+paperName(stock);
       const paperUrl=URL.createObjectURL(paperBlob),cardUrl=URL.createObjectURL(cardBlob);urls.push(paperUrl,cardUrl);
       locked={sheet,card,file:new File([cardBlob],name+t('-分享图.jpg','-share-card.jpg'),{type:'image/jpeg'})};
       frames=[];picker.replaceChildren();

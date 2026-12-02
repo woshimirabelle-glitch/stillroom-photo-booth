@@ -170,7 +170,7 @@ export function setupReel({saveStrip,soundOn,defaultLayout,onExport=()=>{}}){
   const label=()=>layout==='landscape'?t('横版','landscape'):t('竖版','portrait');
   $('stillFromReel').onclick=async()=>{
     const still=document.createElement('canvas');still.width=canvas.width;still.height=canvas.height;
-    const paper=sheet,name='Stillroom-'+label()+t('出片定格.png','-still.png');
+    const paper=sheet,name='Last Christmas Photo Booth-'+label()+t('出片定格.png','-still.png');
     try{await plateFor(still).decode();drawFeed(still,paper,SECONDS);saveStrip(still,name);onExport();}catch(e){errorStatus(e);}
   };
   $('playReel').onclick=()=>play().catch(errorStatus);
@@ -183,12 +183,12 @@ export function setupReel({saveStrip,soundOn,defaultLayout,onExport=()=>{}}){
       if(active.signal.aborted)return;
       objectUrl=URL.createObjectURL(blob);
       const ext=blob.type.includes('mp4')?'mp4':'webm',file=$('movieFile');
-      file.href=objectUrl;file.download='Stillroom-'+label()+t('出片.','-reel.')+ext;file.textContent=t('下载 ','Download ')+ext.toUpperCase()+' ↓';
+      file.href=objectUrl;file.download='Last Christmas Photo Booth-'+label()+t('出片.','-reel.')+ext;file.textContent=t('下载 ','Download ')+ext.toUpperCase()+' ↓';
       $('reelStatus').textContent=t('视频已生成，可再次下载。','Your video is ready. You can download it again.');file.hidden=false;file.click();
     }catch(e){errorStatus(e);}finally{if(task===active){busy=false;buttons();}}
   };
   $('closeReel').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{stop();buttons();});
-  $('stripFromReel').onclick=()=>{saveStrip(sheet,'Stillroom-'+label()+t('四格相纸.png','-photo-strip.png'));onExport();};
+  $('stripFromReel').onclick=()=>{saveStrip(sheet,'Last Christmas Photo Booth-'+label()+t('四格相纸.png','-photo-strip.png'));onExport();};
   $('movieFile').addEventListener('click',onExport);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open){
     stop();buttons();$('reelStatus').textContent=t('已暂停。回到页面后可以重播或重新生成。','Paused. Return to this page to replay or create the video again.');

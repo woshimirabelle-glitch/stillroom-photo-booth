@@ -1,8 +1,8 @@
 import {t} from './locale.js?v=8';
 import {makeRenderer,makeTracker,make2DRenderer} from './portrait.js?v=8';
 import {unlockAudio,tick,shutter} from './sound.js';
-import {setupReel} from './reel.js?v=8';
-import {setupPrintroom} from './printroom.js?v=8';
+import {setupReel} from './reel.js?v=9';
+import {setupPrintroom} from './printroom.js?v=9';
 import {countSet} from './counts.js';
 
 const $=id=>document.getElementById(id);
@@ -160,7 +160,7 @@ async function openCamera(){
     const notes={NotAllowedError:t('摄像头权限未开启。请在浏览器地址栏允许摄像头后重试，或先用样片试拍。','Allow camera access in your browser’s site settings and try again, or try the sample photos.'),NotFoundError:t('没有找到摄像头。接好设备后重试，或先用样片试拍。','Connect a camera and try again, or try the sample photos.'),NotReadableError:t('摄像头暂时无法读取。请关闭占用相机的应用后重试。','Another app may be using the camera. Close it and try again.'),secure:t('请用本地启动器打开自拍亭，或在 HTTPS 地址使用相机。','Open the booth with its local launcher or use its HTTPS address to access the camera.')};
     let note=notes[error.name]||notes[error.message]||t('相机暂时无法开启，可以重试或用样片试拍。','The camera could not open. Try again or use the sample photos.');
     if(/Instagram/i.test(navigator.userAgent)){
-      note+=t(' 请从 Instagram 菜单选择用 Safari 或 Chrome 打开同一链接。',' From the Instagram menu, open this link in Safari or Chrome.');
+      note+=t('请从 Instagram 菜单选择用 Safari 或 Chrome 打开同一链接。',' From the Instagram menu, open this link in Safari or Chrome.');
     }
     showIdle(note);
   }
@@ -225,7 +225,7 @@ function takeFrame(){
   result.width=preview.width;result.height=preview.height;
   ctx.drawImage(preview,0,0);return result;
 }
-function saveSheet(sheet,filename='Stillroom.png'){
+function saveSheet(sheet,filename='Last Christmas Photo Booth.png'){
   if(!sheet)return;
   const link=document.createElement('a');link.href=sheet.toDataURL('image/png');link.download=filename;link.click();
 }

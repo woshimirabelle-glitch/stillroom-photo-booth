@@ -2,27 +2,27 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#321218"><title>Stillroom · 圣诞照相亭</title>
+<meta name="theme-color" content="#321218"><title>Last Christmas Photo Booth</title>
 <meta name="description" content="在圣诞照相亭拍四张胶片人像，冲印成自己的节日相纸。">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Stillroom">
-<meta property="og:title" content="Stillroom · 圣诞照相亭">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Last Christmas Photo Booth">
+<meta property="og:title" content="Last Christmas Photo Booth">
 <meta property="og:description" content="在圣诞照相亭拍四张胶片人像，冲印成自己的节日相纸。">
 <meta property="og:image" content="https://woshimirabelle-glitch.github.io/stillroom-photo-booth/assets/christmas-share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=8">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=9">
 </head>
 <body>
 <div class="holiday-cover">
-<header class="site-head"><span class="wordmark" lang="en">Stillroom</span>
+<header class="site-head"><span class="wordmark" lang="en">Photo Booth</span>
 <nav aria-label="拍摄帮助与语言"><button id="guideOpen" class="link">拍摄指南</button><a id="languageLink" href="./en.html" lang="en" hreflang="en">English</a></nav></header>
-<div class="mast"><h1>圣诞照相亭</h1><p>拍四张胶片人像，冲印一张圣诞纪念照。</p></div>
+<div class="mast"><h1 lang="en"><span>Last Christmas</span> <span>Photo Booth</span></h1><p>拍四张胶片人像，冲印一张圣诞纪念照。</p></div>
 </div>
 <main>
 <div class="workspace">
 <section class="view" aria-label="取景器">
-<div class="film"><div class="rail upper" aria-hidden="true"><span>STILLROOM &nbsp; PORTRAIT FILM</span><span id="stock">S · 01</span></div>
+<div class="film"><div class="rail upper" aria-hidden="true"><span>PHOTO BOOTH &nbsp; PORTRAIT FILM</span><span id="stock">S · 01</span></div>
 <div class="aperture" id="aperture">
 <img id="poster" class="poster" src="./assets/portrait.jpg" width="1440" height="960" alt="半身构图样片，模特站在酒红色帘幕前，头顶和腰线留在画面内">
 <video id="camera" muted playsinline autoplay hidden></video>
@@ -72,7 +72,7 @@
 <ol><li><strong>先看腰线。</strong>把电脑垫到接近眼睛的高度，往后坐，直到头顶、肩膀和腰都进入预览框。横竖屏都保留镜头高度。把头顶对齐上方参考线，下方看见腰线，再开始。窄画幅会收掉左右两侧，原画幅保留整个视野。</li><li><strong>准备好再开始。</strong>按一次「开始自动连拍」，默认每隔 5 秒自动拍一张，共四张。想慢一点可以选 10 秒，拍摄中也可以暂停换姿势。</li><li><strong>调到像自己。</strong>骨相美会随脸调整颧面、鼻梁和下颌光影，保留皮肤纹理。按住对比即可看原脸，银盐是黑白，暖棕保留暖调。</li><li><strong>带走相片。</strong>四张拍完后可选相纸、调标题和胶片效果。确认出片后可下载分享图、四格竖条或出片短片。换一种纸要重新拍一组。背景歌曲可在拍摄时点播，短片可带出纸机声。相机画面只在本机处理，刷新页面会清空这组相片。</li></ol>
 <button class="primary closeGuide">回到自拍亭</button></dialog>
 <dialog id="paperDialog" aria-labelledby="paperHeading">
-<header class="paper-head"><div><i lang="en">Stillroom</i><h2 id="paperHeading">选纸出片</h2></div><button id="closePaper" class="close" aria-label="收起相纸">×</button></header>
+<header class="paper-head"><div><i lang="en">Photo Booth</i><h2 id="paperHeading">选纸出片</h2></div><button id="closePaper" class="close" aria-label="收起相纸">×</button></header>
 <div id="paperDraft" class="paper-layout"><div class="paper-lightbox"><canvas id="paperPreview" aria-label="当前四格竖条预览"></canvas></div>
 <fieldset id="paperControls" class="paper-panel"><legend class="sr-only">相纸设置</legend>
 <h3>选一张相纸</h3><div id="paperChoices"></div>
@@ -102,5 +102,5 @@
 <button id="restoreMusic" class="link" hidden>切回 Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
 <button id="musicBack" class="primary">收起播放器</button></dialog>
 <div id="flashLight" aria-hidden="true"></div>
-<script type="module" src="./app.js?v=8"></script>
+<script type="module" src="./app.js?v=9"></script>
 </body></html>

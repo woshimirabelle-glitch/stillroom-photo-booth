@@ -2,27 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#321218"><title>Stillroom · Christmas Photo Booth</title>
+<meta name="theme-color" content="#321218"><title>Last Christmas Photo Booth</title>
 <meta name="description" content="Take four film portraits in a Christmas photo booth and print a card to share.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Stillroom">
-<meta property="og:title" content="Stillroom · Christmas Photo Booth">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Last Christmas Photo Booth">
+<meta property="og:title" content="Last Christmas Photo Booth">
 <meta property="og:description" content="Take four film portraits in a Christmas photo booth and print a card to share.">
 <meta property="og:image" content="https://woshimirabelle-glitch.github.io/stillroom-photo-booth/assets/christmas-share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_GB"><meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=8">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=9">
 </head>
 <body>
 <div class="holiday-cover">
-<header class="site-head"><span class="wordmark" lang="en">Stillroom</span>
+<header class="site-head"><span class="wordmark" lang="en">Photo Booth</span>
 <nav aria-label="Booth guide and language"><button id="guideOpen" class="link">Booth guide</button><a id="languageLink" href="./index.html" lang="zh-CN" hreflang="zh-CN">中文</a></nav></header>
-<div class="mast"><h1>Christmas Photo Booth</h1><p>Take four film portraits and print your own Christmas card.</p></div>
+<div class="mast"><h1 lang="en"><span>Last Christmas</span> <span>Photo Booth</span></h1><p>Take four film portraits and print your own Christmas card.</p></div>
 </div>
 <main>
 <div class="workspace">
 <section class="view" aria-label="Viewfinder">
-<div class="film"><div class="rail upper" aria-hidden="true"><span>STILLROOM &nbsp; PORTRAIT FILM</span><span id="stock">S · 01</span></div>
+<div class="film"><div class="rail upper" aria-hidden="true"><span>PHOTO BOOTH &nbsp; PORTRAIT FILM</span><span id="stock">S · 01</span></div>
 <div class="aperture" id="aperture">
 <img id="poster" class="poster" src="./assets/portrait.jpg" width="1440" height="960" alt="A sample waist-up portrait in front of a burgundy curtain">
 <video id="camera" muted playsinline autoplay hidden></video>
@@ -72,7 +72,7 @@
 <ol><li><strong>Frame your portrait.</strong>Set the camera near eye level and step back until your waist is in view. Use the guides for headroom and waistline. Choose Full sensor to keep the entire view.</li><li><strong>Start when you're ready.</strong>Tap once for four automatic shots, five seconds apart by default. Choose ten seconds for more time, or pause between poses.</li><li><strong>Set the portrait light.</strong>Adjust the light around your cheeks, nose and jaw, then hold to compare. Try Silver for black and white or Sepia for a warmer print.</li><li><strong>Collect your print.</strong>Pick a paper, add a caption and make your print. Save the card, the strip or a short film of it coming through the rollers. Each sitting makes one design. Your photos stay on this device and clear when you reload.</li></ol>
 <button class="primary closeGuide">Back to the booth</button></dialog>
 <dialog id="paperDialog" aria-labelledby="paperHeading">
-<header class="paper-head"><div><i lang="en">Stillroom</i><h2 id="paperHeading">Print room</h2></div><button id="closePaper" class="close" aria-label="Close print room">×</button></header>
+<header class="paper-head"><div><i lang="en">Photo Booth</i><h2 id="paperHeading">Print room</h2></div><button id="closePaper" class="close" aria-label="Close print room">×</button></header>
 <div id="paperDraft" class="paper-layout"><div class="paper-lightbox"><canvas id="paperPreview" aria-label="Preview of your four-frame strip"></canvas></div>
 <fieldset id="paperControls" class="paper-panel"><legend class="sr-only">Print settings</legend>
 <h3>Choose your paper</h3><div id="paperChoices"></div>
@@ -102,5 +102,5 @@
 <button id="restoreMusic" class="link" hidden>Restore Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
 <button id="musicBack" class="primary">Close player</button></dialog>
 <div id="flashLight" aria-hidden="true"></div>
-<script type="module" src="./app.js?v=8"></script>
+<script type="module" src="./app.js?v=9"></script>
 </body></html>

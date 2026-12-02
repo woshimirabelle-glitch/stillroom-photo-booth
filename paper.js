@@ -126,7 +126,7 @@ function ticket(c,h,o,date){
   rect(c,blue,0,0,W,h);rect(c,paper,14,10,612,h-20);
   for(let y=25;y<h-18;y+=30){circle(c,blue,12,y,7);circle(c,blue,628,y,7);}
   c.strokeStyle=red;c.lineWidth=1.5;c.strokeRect(32,26,576,h-52);
-  tracked(c,'STILLROOM  CINEMA',53,55,2.7,12,red);type(c,'ADMISSION / '+date.year,586,55,13,red,'right');
+  tracked(c,'PHOTO BOOTH  CINEMA',53,55,2.7,12,red);type(c,'ADMISSION / '+date.year,586,55,13,red,'right');
   title(c,o,320,136,514,87,'serif','italic',red,'center');
   star(c,72,111,9,'#ad8655');star(c,568,111,9,'#ad8655');
   rule(c,red,44,154,596,154,1.6);rule(c,red,44,205,596,205,1.6);
@@ -170,7 +170,7 @@ function airmail(c,h,o,date){
   for(let y=22,n=0;y<h-32;y+=44,n++){
     c.fillStyle=n%2?red:blue;c.beginPath();c.moveTo(W-14,y+14);c.lineTo(W,y);c.lineTo(W,y+23);c.lineTo(W-14,y+37);c.fill();
   }
-  tracked(c,'STILLROOM  POST',43,49,3,13,blue);
+  tracked(c,'PHOTO BOOTH  POST',43,49,3,13,blue);
   title(c,o,40,124,465,79,'serif','italic',blue);
   tracked(c,'CORRESPONDANCE PAR AVION',44,158,1.9,11,red);
   const sx=524,sy=34;
@@ -181,7 +181,7 @@ function airmail(c,h,o,date){
   rule(c,blue,42,176,598,176);
   const y=h-98;
   rule(c,blue,42,y,598,y);
-  type(c,'EXPÉDITEUR',43,y+28,11,blue);text(c,'Stillroom',43,y+68,'italic 34px '+fonts.serif,blue);
+  type(c,'EXPÉDITEUR',43,y+28,11,blue);text(c,'Photo Booth',43,y+68,'italic 32px '+fonts.serif,blue);
   for(let line=0;line<3;line++){
     c.beginPath();c.moveTo(350,y+30+line*10);c.bezierCurveTo(380,y+16+line*10,400,y+44+line*10,429,y+29+line*10);
     c.bezierCurveTo(455,y+16+line*10,486,y+42+line*10,515,y+28+line*10);
@@ -205,7 +205,7 @@ function party(c,h,o,date){
   for(let y=0;y<h;y+=14)rule(c,'rgba(61,18,28,.17)',0,y,W,y,.8);
   rect(c,paper,40,26,560,139);
   c.strokeStyle='#ad7770';c.lineWidth=1;c.strokeRect(48,34,544,123);
-  tracked(c,'STILLROOM',60,57,2,11,berry);type(c,date.short,578,57,11,berry,'right');
+  tracked(c,'PHOTO BOOTH',60,57,2,11,berry);type(c,date.short,578,57,11,berry,'right');
   title(c,o,320,120,478,68,'script','italic',berry,'center');
   bow(c,320,156,.75,berry);star(c,76,101,9,'#bb9757');star(c,564,99,7,'#bb9757');
   const y=h-76;rect(c,paper,98,y,444,48);
@@ -216,7 +216,7 @@ function party(c,h,o,date){
 function slide(c,h,o,date){
   const dark='#252721',card='#d6c7a7',ink='#32352b';
   rect(c,dark,0,0,W,h);rect(c,card,11,10,618,108);
-  rect(c,'#ad522f',11,10,13,108);type(c,'STILLROOM / MOUNTED FILM',43,37,12,ink);
+  rect(c,'#ad522f',11,10,13,108);type(c,'PHOTO BOOTH / MOUNTED FILM',43,37,12,ink);
   title(c,o,42,91,440,62,'sans','bold',ink);
   type(c,'INDEX',596,42,14,ink,'right');type(c,'01—04',596,78,25,ink,'right');
   const y=h-57;rect(c,card,11,y,618,43);
@@ -267,7 +267,7 @@ function mount(c,style,x,y,w,h,idx){
     const color={cinema:'#9b453a',airmail:'#865840',party:'#ffe6c5',slide:'#525245'}[style];
     for(const side of [1,-1]){
       c.save();c.translate(side===1?x*.55:W-x*.55,y+h*.5);c.rotate(-side*Math.PI/2);
-      type(c,side===1?words[style]+'  /  '+num:'STILLROOM',0,0,13,color,'center');c.restore();
+      type(c,side===1?words[style]+'  /  '+num:'PHOTO BOOTH',0,0,13,color,'center');c.restore();
     }
   }
 }

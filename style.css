@@ -71,7 +71,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #be8244;outline-offset:4
 .site-head nav :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}
 .mast{min-height:188px;padding:26px 0 32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;border:0}
 .mast h1{max-width:60%;color:#fff2d8;font:normal 500 clamp(46px,5.8vw,79px)/1.04 var(--serif);letter-spacing:.025em;text-shadow:0 2px 12px #23090bc9;text-wrap:balance}
-html[lang=en] .mast h1{font-weight:400;font-style:italic;letter-spacing:-.055em;max-width:65%}
+.mast h1[lang=en]{font-weight:400;font-style:italic;letter-spacing:-.055em;max-width:65%}
 .mast p{max-width:54%;border:0;padding:0;color:#f6e5cb;font:normal 14px/1.5 var(--ui);letter-spacing:.015em;text-shadow:0 1px 5px #270b0f}
 .workspace{margin-top:26px;grid-template-columns:minmax(0,1.62fr) minmax(280px,1fr);gap:clamp(24px,3.2vw,52px);align-items:start}
 .view{background:var(--pine);background-image:linear-gradient(120deg,#24483d,#12342c 69%);border:1px solid #16382e;border-radius:7px;color:#f4ebd5;padding:15px 18px 6px;box-shadow:0 5px 16px #40352822}
@@ -128,7 +128,7 @@ html[lang=en] .controls>h2{font:italic 34px/.98 var(--serif)}
  .site-head nav{gap:10px;padding:0 10px}.site-head nav a,.site-head nav button{font-size:12px}.site-head nav a{padding-left:10px}
  .holiday-cover{background-position:62% center}
  .mast{min-height:142px;padding:15px 0 20px;gap:8px}.mast h1{font-size:clamp(36px,8.8vw,47px);max-width:68%}
- html[lang=en] .mast h1{font-size:clamp(40px,9.2vw,54px);max-width:62%}
+ .mast h1[lang=en]{font-size:clamp(40px,9.2vw,54px);max-width:62%}
  .mast p{max-width:57%;font-size:12px}.workspace{display:flex;gap:20px;margin-top:14px}
  .view,.controls{width:100%}.view{padding:9px 10px 2px;border-radius:5px}
  .film.portrait .aperture{max-width:min(100%,26svh)}.rail{height:15px}.lower{height:13px}
@@ -141,3 +141,6 @@ html[lang=en] .controls>h2{font:italic 34px/.98 var(--serif)}
  #paperChoices span{font-size:11px;line-height:1.12;display:block;overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){#tones button{transition:none}}
+
+.mast h1[lang=en] span{display:inline-block}
+@media(max-width:740px){.mast h1[lang=en]{font-size:clamp(32px,8.5vw,48px);max-width:77%}.mast h1[lang=en] span{display:block}}

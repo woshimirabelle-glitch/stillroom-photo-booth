@@ -1,5 +1,5 @@
 import {t} from './locale.js?v=8';
-import {styles,renderPaper} from './paper.js?v=9';
+import {styles,renderPaper} from './paper.js?v=11';
 import {mountedPrint} from './mount.js?v=9';
 
 const $=id=>document.getElementById(id);

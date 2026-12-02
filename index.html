@@ -35,7 +35,7 @@
 <p id="notice" role="status"></p>
 <div class="actions"><button id="primary" class="primary"><svg width="22" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 5h4l1.7-2.8h6.6L17 5h4a1.4 1.4 0 0 1 1.4 1.4v10.4a1.4 1.4 0 0 1-1.4 1.4H3a1.4 1.4 0 0 1-1.4-1.4V6.4A1.4 1.4 0 0 1 3 5z"/><circle cx="12" cy="11.2" r="4"/></svg><span>开启相机</span></button>
 <button id="secondary" class="link secondary">用样片试拍</button></div>
-<button id="openReel" class="dispense-link"><img src="./assets/print-preview.jpg" alt=""><span><b>取片口</b><small id="reelLabel">预览五款相纸</small></span><span class="reel-arrow" aria-hidden="true">↗</span></button>
+<button id="openReel" class="dispense-link"><img src="./assets/print-preview.jpg?v=12" alt=""><span><b>取片口</b><small id="reelLabel">预览五款相纸</small></span><span class="reel-arrow" aria-hidden="true">↗</span></button>
 <div id="results" hidden>
 <div class="results-head"><h2>本组相纸</h2><button class="link" id="reopenPaper">查看相纸 ↗</button></div>
 <div id="resultSaved" hidden><img id="finalPreview" alt="已冲印的四格分享图"></div>
@@ -87,7 +87,7 @@
 <button id="sealPaper" class="primary">确认出片</button><p class="sub" id="paperNote">每组只冲印一种款式，出片后定稿。</p></fieldset></div>
 <div id="paperSealed" hidden class="paper-layout"><div class="paper-lightbox"><img id="paperFinal" alt="可长按保存的四格分享图"></div>
 <div class="paper-panel"><h3>相纸已冲印</h3><a class="primary" id="saveSocial" download>保存分享图 · 4:5</a><button id="sharePaper" class="primary" hidden>分享给朋友</button>
-<a class="link" id="savePaper" download>保存四格竖条 ↓</a><button class="link" id="viewReel">看黄铜取片口 ↗</button><button class="link" id="retakePaper">重新拍一组</button>
+<a class="link" id="savePaper" download>保存四格竖条 ↓</a><button class="link" id="viewReel">看相纸出片 ↗</button><button class="link" id="retakePaper">重新拍一组</button>
 <p class="sub" id="shareNote">也可长按图片保存到相册。</p></div></div></dialog>
 <dialog id="reelDialog" aria-labelledby="reelTitle"><div class="reel-layout">
 <div class="reel-stage"><canvas id="reelCanvas" width="720" height="1280" aria-label="复古机器的相纸出片动画"></canvas></div>
@@ -102,5 +102,5 @@
 <button id="restoreMusic" class="link" hidden>切回 Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
 <button id="musicBack" class="primary">收起播放器</button></dialog>
 <div id="flashLight" aria-hidden="true"></div>
-<script type="module" src="./app.js?v=11"></script>
+<script type="module" src="./app.js?v=12"></script>
 </body></html>

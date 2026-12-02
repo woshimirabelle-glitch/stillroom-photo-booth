@@ -2,13 +2,24 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f8f4ec"><title>Stillroom · 复古自拍亭</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=7">
+<meta name="theme-color" content="#321218"><title>Stillroom · 圣诞照相亭</title>
+<meta name="description" content="在圣诞照相亭拍四张胶片人像，冲印成自己的节日相纸。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stillroom">
+<meta property="og:title" content="Stillroom · 圣诞照相亭">
+<meta property="og:description" content="在圣诞照相亭拍四张胶片人像，冲印成自己的节日相纸。">
+<meta property="og:image" content="https://woshimirabelle-glitch.github.io/stillroom-photo-booth/assets/christmas-share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=8">
 </head>
 <body>
-<header><span class="wordmark" lang="en">Stillroom</span><button id="guideOpen" class="link">拍摄指南 <span aria-hidden="true">↗</span></button></header>
+<div class="holiday-cover">
+<header class="site-head"><span class="wordmark" lang="en">Stillroom</span>
+<nav aria-label="拍摄帮助与语言"><button id="guideOpen" class="link">拍摄指南</button><a id="languageLink" href="./en.html" lang="en" hreflang="en">English</a></nav></header>
+<div class="mast"><h1>圣诞照相亭</h1><p>拍四张胶片人像，冲印一张圣诞纪念照。</p></div>
+</div>
 <main>
-<div class="mast"><h1 lang="en">Photo Booth</h1><p>复古自拍亭</p></div>
 <div class="workspace">
 <section class="view" aria-label="取景器">
 <div class="film"><div class="rail upper" aria-hidden="true"><span>STILLROOM &nbsp; PORTRAIT FILM</span><span id="stock">S · 01</span></div>
@@ -22,6 +33,8 @@
 </div><div class="rail lower" aria-hidden="true"><span>▶ &nbsp;<span id="filmNo">01</span></span><span>35 MM &nbsp; ◁</span></div></div>
 <div class="caption" aria-live="polite"><span id="status">样片预览</span><span class="counter"><span id="total">0</span> / 4</span></div>
 <p id="notice" role="status"></p>
+<div class="actions"><button id="primary" class="primary"><svg width="22" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 5h4l1.7-2.8h6.6L17 5h4a1.4 1.4 0 0 1 1.4 1.4v10.4a1.4 1.4 0 0 1-1.4 1.4H3a1.4 1.4 0 0 1-1.4-1.4V6.4A1.4 1.4 0 0 1 3 5z"/><circle cx="12" cy="11.2" r="4"/></svg><span>开启相机</span></button>
+<button id="secondary" class="link secondary">用样片试拍</button></div>
 <button id="openReel" class="dispense-link"><img src="./assets/print-preview.jpg" alt=""><span><b>取片口</b><small id="reelLabel">预览五款相纸</small></span><span class="reel-arrow" aria-hidden="true">↗</span></button>
 <div id="results" hidden>
 <div class="results-head"><h2>本组相纸</h2><button class="link" id="reopenPaper">查看相纸 ↗</button></div>
@@ -39,18 +52,20 @@
 <button type="button" data-tone="chrome" aria-pressed="false" title="浓色与深黑"><canvas class="thumb chrome" width="192" height="108" aria-hidden="true"></canvas>反转胶片</button>
 <button type="button" data-tone="color" aria-pressed="false" title="保留原有色彩"><canvas class="thumb color" width="192" height="108" aria-hidden="true"></canvas>原色</button>
 </div></fieldset>
-<div class="beauty"><div class="range-label"><label for="beauty">骨相美</label><button id="compare" class="compare" aria-label="按住对比原脸">按住对比</button><output for="beauty" id="amount">55%</output></div>
+<fieldset id="timers"><legend>自动连拍间隔</legend><div class="segments"><button data-time="4" aria-pressed="false">4 秒</button><button data-time="5" aria-pressed="true">5 秒</button><button data-time="10" aria-pressed="false">10 秒</button></div></fieldset>
+<details class="setting-fold"><summary>构图与人像</summary><div class="fold-content"><div class="beauty"><div class="range-label"><label for="beauty">骨相美</label><button id="compare" class="compare" aria-label="按住对比原脸">按住对比</button><output for="beauty" id="amount">55%</output></div>
 <input id="beauty" type="range" min="0" max="100" value="55" aria-describedby="beautyNote"><p id="beautyNote" class="sub">颧面柔光 · 鼻梁明暗 · 下颌层次</p></div>
 <fieldset id="formats"><legend>取景画幅</legend><div class="segments"><button data-format="landscape" aria-pressed="false">横屏 16:9</button><button data-format="portrait" aria-pressed="false">竖屏 9:16</button><button data-format="native" aria-pressed="false">原画幅</button></div></fieldset>
 <fieldset id="people"><legend>一起入镜</legend><div class="segments"><button data-people="1" aria-pressed="true">单人</button><button data-people="2" aria-pressed="false">双人</button></div></fieldset>
-<fieldset id="timers"><legend>自动连拍间隔</legend><div class="segments"><button data-time="4" aria-pressed="false">4 秒</button><button data-time="5" aria-pressed="true">5 秒</button><button data-time="10" aria-pressed="false">10 秒</button></div></fieldset>
-<label class="switchrow"><span>屏幕常亮 <small id="awakeStatus" role="status"></small></span><input type="checkbox" id="keepAwake" checked role="switch" aria-label="屏幕常亮" aria-describedby="awakeStatus"><span class="switch"></span></label>
+</div></details>
+<details class="setting-fold"><summary>相机与声音</summary><div class="fold-content"><label class="switchrow"><span>屏幕常亮 <small id="awakeStatus" role="status"></small></span><input type="checkbox" id="keepAwake" checked role="switch" aria-label="屏幕常亮" aria-describedby="awakeStatus"><span class="switch"></span></label>
 <label class="switchrow">屏幕柔闪<input type="checkbox" id="flash" checked role="switch"><span class="switch"></span></label>
 <div class="soundline"><label class="switchrow">快门与过片声<input type="checkbox" id="sound" checked role="switch"><span class="switch"></span></label><button class="audition" id="audition" aria-label="试听快门与过片声">试听 ▷</button></div>
-<button id="musicOpen" class="music-button"><span>♫ &nbsp; Last Christmas</span><small>Wham! &nbsp; ▷</small></button>
+
 <label class="stat-choice"><input type="checkbox" id="countMe" checked> 参加拍摄统计</label><p class="sub stat-note">仅记录匿名浏览器编号、拍摄人次和相纸款式。照片留在本机。</p>
-<div class="actions"><button id="primary" class="primary"><svg width="22" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 5h4l1.7-2.8h6.6L17 5h4a1.4 1.4 0 0 1 1.4 1.4v10.4a1.4 1.4 0 0 1-1.4 1.4H3a1.4 1.4 0 0 1-1.4-1.4V6.4A1.4 1.4 0 0 1 3 5z"/><circle cx="12" cy="11.2" r="4"/></svg><span>开启相机</span></button>
-<button id="secondary" class="link secondary">用样片试拍</button></div>
+</div></details>
+<button id="musicOpen" class="music-button"><span>♫ &nbsp; Last Christmas</span><small>Wham! &nbsp; ▷</small></button>
+
 </section>
 </div></main>
 <dialog id="guide"><div class="guide-head"><h2>拍摄指南</h2><button class="close" aria-label="关闭指南">×</button></div>
@@ -68,6 +83,7 @@
 <label>曝光<input type="range" id="paper-exposure" min="-30" max="30" data-default="0"></label>
 <label>胶片颗粒<input type="range" id="paper-grain" min="0" max="100" data-default="24"></label>
 <label>滤镜透明度<input type="range" id="paper-opacity" min="0" max="100" data-default="85"></label></details>
+<label class="festive-mount"><input type="checkbox" id="festiveMount" checked> 圣诞分享卡底衬 <small>4:5</small></label>
 <button id="sealPaper" class="primary">确认出片</button><p class="sub" id="paperNote">每组只冲印一种款式，出片后定稿。</p></fieldset></div>
 <div id="paperSealed" hidden class="paper-layout"><div class="paper-lightbox"><img id="paperFinal" alt="可长按保存的四格分享图"></div>
 <div class="paper-panel"><h3>相纸已冲印</h3><a class="primary" id="saveSocial" download>保存分享图 · 4:5</a><button id="sharePaper" class="primary" hidden>分享给朋友</button>
@@ -86,5 +102,5 @@
 <button id="restoreMusic" class="link" hidden>切回 Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
 <button id="musicBack" class="primary">收起播放器</button></dialog>
 <div id="flashLight" aria-hidden="true"></div>
-<script type="module" src="./app.js?v=7"></script>
+<script type="module" src="./app.js?v=8"></script>
 </body></html>

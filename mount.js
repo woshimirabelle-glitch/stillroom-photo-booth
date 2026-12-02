@@ -217,15 +217,28 @@ function classic(c){
   });
 }
 const designs={classic,cinema,airmail:airMail,party,slide};
-export function mountedPrint(strip,style){
+function festiveBackdrop(c,image){
+  const scale=Math.max(W/image.naturalWidth,H/image.naturalHeight);
+  const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+  c.drawImage(image,(W-width)*.64,(H-height)*.5,width,height);
+  const shade=c.createLinearGradient(0,H*.73,0,H);
+  shade.addColorStop(0,'rgba(35,9,12,0)');shade.addColorStop(1,'rgba(35,9,12,.87)');
+  box(c,shade,0,H*.73,W,H*.27);
+  c.strokeStyle='rgba(236,208,151,.65)';c.lineWidth=1.5;c.strokeRect(24,24,W-48,H-48);
+  c.save();c.fillStyle='#f3dfb9';c.textAlign='center';c.font='italic 42px Baskerville, Georgia, serif';
+  c.fillText('Christmas at Stillroom',W/2,H-55);c.restore();
+}
+export function mountedPrint(strip,style,holidayImage){
   const id=typeof style==='string'?style:style?.id;
   const stock=Object.hasOwn(designs,id)?id:'classic',out=document.createElement('canvas');out.width=W;out.height=H;
-  const c=out.getContext('2d',{alpha:false});designs[stock](c);vignette(c);
+  const c=out.getContext('2d',{alpha:false});
+  if(holidayImage)festiveBackdrop(c,holidayImage);else designs[stock](c);
+  vignette(c);
   const angles={classic:-.008,cinema:-.024,airmail:.027,party:-.017,slide:.020};
-  const angle=angles[stock],sin=Math.abs(Math.sin(angle)),cos=Math.cos(angle);
+  const angle=holidayImage?-.024:angles[stock],sin=Math.abs(Math.sin(angle)),cos=Math.cos(angle);
   const sw=strip.naturalWidth||strip.width,sh=strip.naturalHeight||strip.height;
-  const scale=Math.min((H-48)/(sh*cos+sw*sin),(W-96)/(sw*cos+sh*sin)),pw=sw*scale,ph=sh*scale;
-  onAngle(c,W/2,H/2,angle,()=>{
+  const scale=Math.min((H-(holidayImage?176:48))/(sh*cos+sw*sin),(W-96)/(sw*cos+sh*sin)),pw=sw*scale,ph=sh*scale;
+  onAngle(c,W/2,holidayImage?H/2-31:H/2,angle,()=>{
     shade(c,29,10,14,'rgba(26,19,16,.44)',()=>box(c,'#b8aa90',-pw/2,-ph/2,pw,ph));
     shade(c,5,1,3,'rgba(28,21,17,.46)',()=>box(c,'#c6baa2',-pw/2,-ph/2,pw,ph));
     c.imageSmoothingQuality='high';c.drawImage(strip,-pw/2,-ph/2,pw,ph);

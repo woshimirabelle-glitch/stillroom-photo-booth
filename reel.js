@@ -1,5 +1,7 @@
+import {t} from './locale.js?v=8';
 import {startFeed,unlockAudio} from './sound.js';
 
+class ReelError extends Error {}
 const SECONDS=7.2;
 const backdrop=new Image();
 backdrop.src=new URL('./assets/brass-rollers.jpg',import.meta.url).href;
@@ -102,26 +104,26 @@ export async function recordFeed(canvas,sheet,{signal,sound,progress}){
         rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8000000});break;
       }catch{}
     }
-    if(!rec)throw Error('该浏览器无法录制出片视频，可用 Safari 或 Chrome 重试。');
+    if(!rec)throw new ReelError(t('该浏览器无法录制出片视频，可用 Safari 或 Chrome 重试。','This browser could not record the reel. Try Safari or Chrome.'));
     const chunks=[];
     stopped=new Promise((resolve,reject)=>{
       rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
       rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType}));
-      rec.onerror=e=>reject(e.error||Error('视频编码中断，请重试。'));
+      rec.onerror=()=>reject(new ReelError(t('视频编码中断，请重试。','Video encoding stopped. Try again.')));
     });
     // Propagate encoder failures without waiting for the animation to finish.
     rec.start(250);
     await Promise.race([animate(canvas,sheet,signal,progress),stopped]);
     if(rec.state!=='inactive')rec.stop();
     const blob=await stopped;
-    if(!blob.size)throw Error('没有生成视频，请重试。');
+    if(!blob.size)throw new ReelError(t('没有生成视频，请重试。','The video could not be created. Try again.'));
     return blob;
   }finally{
     if(rec&&rec.state!=='inactive')rec.stop();
     stream.getTracks().forEach(t=>t.stop());feed?.stop();
   }
 }
-export function setupReel({saveStrip,soundOn,defaultLayout}){
+export function setupReel({saveStrip,soundOn,defaultLayout,onExport=()=>{}}){
   const $=id=>document.getElementById(id),dialog=$('reelDialog'),canvas=$('reelCanvas');
   let original=null,sheet=null,layout='',task=null,feed=null,objectUrl='',busy=false;
   const canRecord=!!canvas.captureStream&&mimeOptions(false).length>0;
@@ -136,15 +138,15 @@ export function setupReel({saveStrip,soundOn,defaultLayout}){
   async function play(){
     stop();const active=task=new AbortController();
     await plateFor(canvas).decode();if(active.signal.aborted)return;
-    $('reelStatus').textContent=canRecord?'相纸正从滚轴下方送出。':'此浏览器可观看出片与保存相纸。';
+    $('reelStatus').textContent=canRecord?t('相纸正从滚轴下方送出。','Your strip is coming through the rollers.'):t('此浏览器可观看出片与保存相纸。','You can watch the reel and save the print in this browser.');
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-      drawFeed(canvas,sheet,SECONDS);$('reelStatus').textContent='四格相纸已就绪。';return;
+      drawFeed(canvas,sheet,SECONDS);$('reelStatus').textContent=t('四格相纸已就绪。','Your four-frame strip is ready.');return;
     }
     if(soundOn()){await unlockAudio();if(active.signal.aborted)return;feed=startFeed(false,true);}
     try{await animate(canvas,sheet,active.signal);}finally{if(task===active){feed?.stop();feed=null;}}
-    if(task===active&&canRecord)$('reelStatus').textContent='四格相纸已送出，可以保存了。';
+    if(task===active&&canRecord)$('reelStatus').textContent=t('四格相纸已送出，可以保存了。','Your strip is ready to save.');
   }
-  function errorStatus(error){if(error.name!=='AbortError')$('reelStatus').textContent=error.message||'出片暂时中断，请重试。';}
+  function errorStatus(error){if(error.name!=='AbortError')$('reelStatus').textContent=error instanceof ReelError?error.message:t('出片暂时中断，请重试。','The reel stopped. Try again.');}
   function clear(){
     stop();if(objectUrl)URL.revokeObjectURL(objectUrl);
     objectUrl='';$('movieFile').removeAttribute('href');sheet=null;original=null;buttons();
@@ -165,30 +167,31 @@ export function setupReel({saveStrip,soundOn,defaultLayout}){
     else{buttons();play().catch(errorStatus);}
   }
   $('reelFormats').onclick=e=>{const button=e.target.closest('[data-layout]');if(button&&button.dataset.layout!==layout)selectLayout(button.dataset.layout);};
-  const label=()=>layout==='landscape'?'横版':'竖版';
+  const label=()=>layout==='landscape'?t('横版','landscape'):t('竖版','portrait');
   $('stillFromReel').onclick=async()=>{
     const still=document.createElement('canvas');still.width=canvas.width;still.height=canvas.height;
-    const paper=sheet,name='Stillroom-'+label()+'出片定格.png';
-    try{await plateFor(still).decode();drawFeed(still,paper,SECONDS);saveStrip(still,name);}catch(e){errorStatus(e);}
+    const paper=sheet,name='Stillroom-'+label()+t('出片定格.png','-still.png');
+    try{await plateFor(still).decode();drawFeed(still,paper,SECONDS);saveStrip(still,name);onExport();}catch(e){errorStatus(e);}
   };
   $('playReel').onclick=()=>play().catch(errorStatus);
   $('exportReel').onclick=async()=>{
     stop();busy=true;buttons();const active=task=new AbortController();
     try{
       const blob=await recordFeed(canvas,sheet,{signal:active.signal,sound:soundOn(),progress:n=>{
-        $('reelStatus').textContent='正在生成短片 · '+Math.round(n*100)+'%';
+        $('reelStatus').textContent=t('正在生成短片 · ','Creating your reel · ')+Math.round(n*100)+'%';
       }});
       if(active.signal.aborted)return;
       objectUrl=URL.createObjectURL(blob);
       const ext=blob.type.includes('mp4')?'mp4':'webm',file=$('movieFile');
-      file.href=objectUrl;file.download='Stillroom-'+label()+'出片.'+ext;file.textContent='下载 '+ext.toUpperCase()+' ↓';
-      $('reelStatus').textContent='视频已生成，可再次下载。';file.hidden=false;file.click();
+      file.href=objectUrl;file.download='Stillroom-'+label()+t('出片.','-reel.')+ext;file.textContent=t('下载 ','Download ')+ext.toUpperCase()+' ↓';
+      $('reelStatus').textContent=t('视频已生成，可再次下载。','Your video is ready. You can download it again.');file.hidden=false;file.click();
     }catch(e){errorStatus(e);}finally{if(task===active){busy=false;buttons();}}
   };
   $('closeReel').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{stop();buttons();});
-  $('stripFromReel').onclick=()=>saveStrip(sheet,'Stillroom-'+label()+'四格相纸.png');
+  $('stripFromReel').onclick=()=>{saveStrip(sheet,'Stillroom-'+label()+t('四格相纸.png','-photo-strip.png'));onExport();};
+  $('movieFile').addEventListener('click',onExport);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open){
-    stop();buttons();$('reelStatus').textContent='已暂停。回到页面后可以重播或重新生成。';
+    stop();buttons();$('reelStatus').textContent=t('已暂停。回到页面后可以重播或重新生成。','Paused. Return to this page to replay or create the video again.');
   }});
-  return {open,clear};
+  return {open,clear,isExporting:()=>busy};
 }

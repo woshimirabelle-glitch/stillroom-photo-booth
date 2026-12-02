@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#321218"><title>Stillroom · Christmas Photo Booth</title>
+<meta name="description" content="Take four film portraits in a Christmas photo booth and print a card to share.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stillroom">
+<meta property="og:title" content="Stillroom · Christmas Photo Booth">
+<meta property="og:description" content="Take four film portraits in a Christmas photo booth and print a card to share.">
+<meta property="og:image" content="https://woshimirabelle-glitch.github.io/stillroom-photo-booth/assets/christmas-share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB"><meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=8">
+</head>
+<body>
+<div class="holiday-cover">
+<header class="site-head"><span class="wordmark" lang="en">Stillroom</span>
+<nav aria-label="Booth guide and language"><button id="guideOpen" class="link">Booth guide</button><a id="languageLink" href="./index.html" lang="zh-CN" hreflang="zh-CN">中文</a></nav></header>
+<div class="mast"><h1>Christmas Photo Booth</h1><p>Take four film portraits and print your own Christmas card.</p></div>
+</div>
+<main>
+<div class="workspace">
+<section class="view" aria-label="Viewfinder">
+<div class="film"><div class="rail upper" aria-hidden="true"><span>STILLROOM &nbsp; PORTRAIT FILM</span><span id="stock">S · 01</span></div>
+<div class="aperture" id="aperture">
+<img id="poster" class="poster" src="./assets/portrait.jpg" width="1440" height="960" alt="A sample waist-up portrait in front of a burgundy curtain">
+<video id="camera" muted playsinline autoplay hidden></video>
+<canvas id="preview" hidden></canvas>
+<div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="bodyGuide" hidden aria-hidden="true"><span>Headroom</span><span>Waistline</span></div>
+<div id="countdown" hidden aria-hidden="true"><small id="poseLabel"></small><b id="seconds"></b></div>
+</div><div class="rail lower" aria-hidden="true"><span>▶ &nbsp;<span id="filmNo">01</span></span><span>35 MM &nbsp; ◁</span></div></div>
+<div class="caption" aria-live="polite"><span id="status">Sample preview</span><span class="counter"><span id="total">0</span> / 4</span></div>
+<p id="notice" role="status"></p>
+<div class="actions"><button id="primary" class="primary"><svg width="22" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 5h4l1.7-2.8h6.6L17 5h4a1.4 1.4 0 0 1 1.4 1.4v10.4a1.4 1.4 0 0 1-1.4 1.4H3a1.4 1.4 0 0 1-1.4-1.4V6.4A1.4 1.4 0 0 1 3 5z"/><circle cx="12" cy="11.2" r="4"/></svg><span>Open camera</span></button>
+<button id="secondary" class="link secondary">Try the demo</button></div>
+<button id="openReel" class="dispense-link"><img src="./assets/print-preview.jpg" alt=""><span><b>Print tray</b><small id="reelLabel">Preview all five papers</small></span><span class="reel-arrow" aria-hidden="true">↗</span></button>
+<div id="results" hidden>
+<div class="results-head"><h2>Your prints</h2><button class="link" id="reopenPaper">View print ↗</button></div>
+<div id="resultSaved" hidden><img id="finalPreview" alt="Your finished four-frame photo card"></div>
+</div>
+</section>
+<section class="controls" aria-labelledby="settingsTitle">
+<h2 id="settingsTitle">Booth settings</h2>
+<fieldset id="tones"><legend>Film stock</legend><div class="choices">
+<button type="button" data-tone="warm" aria-pressed="true" title="Muted warm sepia"><canvas class="thumb warm" width="192" height="108" aria-hidden="true"></canvas>Sepia</button>
+<button type="button" data-tone="silver" aria-pressed="false" title="Silver-gelatin black and white"><canvas class="thumb silver" width="192" height="108" aria-hidden="true"></canvas>Silver</button>
+<button type="button" data-tone="daylight" aria-pressed="false" title="Soft daylight with warm skin tones"><canvas class="thumb daylight" width="192" height="108" aria-hidden="true"></canvas>Daylight</button>
+<button type="button" data-tone="tungsten" aria-pressed="false" title="Cool shadows and amber highlights"><canvas class="thumb tungsten" width="192" height="108" aria-hidden="true"></canvas>Tungsten</button>
+<button type="button" data-tone="fade" aria-pressed="false" title="Lifted blacks and soft colours"><canvas class="thumb fade" width="192" height="108" aria-hidden="true"></canvas>Faded print</button>
+<button type="button" data-tone="chrome" aria-pressed="false" title="Rich colour and deep blacks"><canvas class="thumb chrome" width="192" height="108" aria-hidden="true"></canvas>Slide film</button>
+<button type="button" data-tone="color" aria-pressed="false" title="Keep the original colours"><canvas class="thumb color" width="192" height="108" aria-hidden="true"></canvas>Original</button>
+</div></fieldset>
+<fieldset id="timers"><legend>Time between shots</legend><div class="segments"><button data-time="4" aria-pressed="false">4 sec</button><button data-time="5" aria-pressed="true">5 sec</button><button data-time="10" aria-pressed="false">10 sec</button></div></fieldset>
+<details class="setting-fold"><summary>Framing &amp; portrait light</summary><div class="fold-content"><div class="beauty"><div class="range-label"><label for="beauty">Portrait light</label><button id="compare" class="compare" aria-label="Hold to compare with the original face">Hold to compare</button><output for="beauty" id="amount">55%</output></div>
+<input id="beauty" type="range" min="0" max="100" value="55" aria-describedby="beautyNote"><p id="beautyNote" class="sub">Soft cheek light and subtle definition around the nose and jaw.</p></div>
+<fieldset id="formats"><legend>Frame</legend><div class="segments"><button data-format="landscape" aria-pressed="false">Landscape 16:9</button><button data-format="portrait" aria-pressed="false">Portrait 9:16</button><button data-format="native" aria-pressed="false">Full sensor</button></div></fieldset>
+<fieldset id="people"><legend>Who's in the frame?</legend><div class="segments"><button data-people="1" aria-pressed="true">Just me</button><button data-people="2" aria-pressed="false">Two of us</button></div></fieldset>
+</div></details>
+<details class="setting-fold"><summary>Camera &amp; sound</summary><div class="fold-content"><label class="switchrow"><span>Keep screen awake <small id="awakeStatus" role="status"></small></span><input type="checkbox" id="keepAwake" checked role="switch" aria-label="Keep screen awake" aria-describedby="awakeStatus"><span class="switch"></span></label>
+<label class="switchrow">Soft screen flash<input type="checkbox" id="flash" checked role="switch"><span class="switch"></span></label>
+<div class="soundline"><label class="switchrow">Shutter &amp; film sounds<input type="checkbox" id="sound" checked role="switch"><span class="switch"></span></label><button class="audition" id="audition" aria-label="Preview shutter and film sounds">Listen ▷</button></div>
+
+<label class="stat-choice"><input type="checkbox" id="countMe" checked> Include my session in booth statistics</label><p class="sub stat-note">Photos stay on your device. The booth records an anonymous browser ID, group size and paper choice.</p>
+</div></details>
+<button id="musicOpen" class="music-button"><span>♫ &nbsp; Last Christmas</span><small>Wham! &nbsp; ▷</small></button>
+
+</section>
+</div></main>
+<dialog id="guide"><div class="guide-head"><h2>Booth guide</h2><button class="close" aria-label="Close booth guide">×</button></div>
+<ol><li><strong>Frame your portrait.</strong>Set the camera near eye level and step back until your waist is in view. Use the guides for headroom and waistline. Choose Full sensor to keep the entire view.</li><li><strong>Start when you're ready.</strong>Tap once for four automatic shots, five seconds apart by default. Choose ten seconds for more time, or pause between poses.</li><li><strong>Set the portrait light.</strong>Adjust the light around your cheeks, nose and jaw, then hold to compare. Try Silver for black and white or Sepia for a warmer print.</li><li><strong>Collect your print.</strong>Pick a paper, add a caption and make your print. Save the card, the strip or a short film of it coming through the rollers. Each sitting makes one design. Your photos stay on this device and clear when you reload.</li></ol>
+<button class="primary closeGuide">Back to the booth</button></dialog>
+<dialog id="paperDialog" aria-labelledby="paperHeading">
+<header class="paper-head"><div><i lang="en">Stillroom</i><h2 id="paperHeading">Print room</h2></div><button id="closePaper" class="close" aria-label="Close print room">×</button></header>
+<div id="paperDraft" class="paper-layout"><div class="paper-lightbox"><canvas id="paperPreview" aria-label="Preview of your four-frame strip"></canvas></div>
+<fieldset id="paperControls" class="paper-panel"><legend class="sr-only">Print settings</legend>
+<h3>Choose your paper</h3><div id="paperChoices"></div>
+<details id="paperTweaks"><summary>Customise your print</summary>
+<label>Caption<input id="paper-caption" maxlength="36" autocomplete="off"></label>
+<label>Typeface<select id="paper-font" data-default="default"><option value="default">Paper default</option><option value="serif">Classic serif</option><option value="script">Script</option><option value="mono">Typewriter</option></select></label>
+<label>Type size<input type="range" id="paper-size" min="70" max="130" data-default="100"></label>
+<label>Exposure<input type="range" id="paper-exposure" min="-30" max="30" data-default="0"></label>
+<label>Film grain<input type="range" id="paper-grain" min="0" max="100" data-default="24"></label>
+<label>Filter strength<input type="range" id="paper-opacity" min="0" max="100" data-default="85"></label></details>
+<label class="festive-mount"><input type="checkbox" id="festiveMount" checked> Christmas card backdrop <small>4:5</small></label>
+<button id="sealPaper" class="primary">Make my print</button><p class="sub" id="paperNote">Choose carefully. Each sitting makes one finished design.</p></fieldset></div>
+<div id="paperSealed" hidden class="paper-layout"><div class="paper-lightbox"><img id="paperFinal" alt="Your four-frame card. Touch and hold to save."></div>
+<div class="paper-panel"><h3>Your print is ready</h3><a class="primary" id="saveSocial" download>Save photo card · 4:5</a><button id="sharePaper" class="primary" hidden>Share with friends</button>
+<a class="link" id="savePaper" download>Save photo strip ↓</a><button class="link" id="viewReel">Watch the print develop ↗</button><button class="link" id="retakePaper">Take another set</button>
+<p class="sub" id="shareNote">You can also touch and hold the image to save it.</p></div></div></dialog>
+<dialog id="reelDialog" aria-labelledby="reelTitle"><div class="reel-layout">
+<div class="reel-stage"><canvas id="reelCanvas" width="720" height="1280" aria-label="Photo strip coming through the brass rollers"></canvas></div>
+<div class="reel-tools"><div class="guide-head"><h2 id="reelTitle">Print tray</h2><button class="close" id="closeReel" aria-label="Close print tray">×</button></div>
+<p id="reelCaption">Photo strip</p><p class="sub" id="reelStatus" role="status"></p>
+<fieldset id="reelFormats"><legend>Video format</legend><div class="segments"><button data-layout="portrait" aria-pressed="true">Portrait 9:16</button><button data-layout="landscape" aria-pressed="false">Landscape 16:9</button></div></fieldset>
+<button class="primary" id="exportReel">Save print reel</button><a class="primary" hidden id="movieFile" download>Download video ↓</a>
+<button id="stillFromReel" class="link">Save a still ↓</button><button id="reelMusic" class="link reel-music">♫  Music</button><div class="reel-links"><button id="playReel" class="link">Play again ↻</button><button id="stripFromReel" class="link">Save photo strip ↓</button></div></div></div></dialog>
+<dialog id="music" aria-labelledby="musicHeading"><div class="guide-head"><h2 id="musicHeading">Booth music</h2><button class="close" id="musicClose" aria-label="Close music player">×</button></div>
+<div id="musicSlot"></div>
+<p class="sub"><a href="https://open.spotify.com/track/6wn2nmFn3wDuiMldRiuRuL" target="_blank" rel="noopener noreferrer">Play on Spotify ↗</a>　<label for="musicFile" class="pick-file">Choose a local track</label><input id="musicFile" type="file" accept="audio/*" class="file"></p>
+<button id="restoreMusic" class="link" hidden>Restore Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
+<button id="musicBack" class="primary">Close player</button></dialog>
+<div id="flashLight" aria-hidden="true"></div>
+<script type="module" src="./app.js?v=8"></script>
+</body></html>

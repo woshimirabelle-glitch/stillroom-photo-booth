@@ -2,7 +2,7 @@ import {t} from './locale.js?v=8';
 import {makeRenderer,makeTracker,make2DRenderer} from './portrait.js?v=8';
 import {unlockAudio,tick,shutter} from './sound.js';
 import {setupReel} from './reel.js?v=9';
-import {setupPrintroom} from './printroom.js?v=9';
+import {setupPrintroom} from './printroom.js?v=10';
 import {countSet} from './counts.js';
 
 const $=id=>document.getElementById(id);

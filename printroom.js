@@ -47,7 +47,8 @@ export function setupPrintroom({onSeal,onReel}){
     $('paperFinal').removeAttribute('src');$('resultSaved').hidden=true;
     $('paperNote').textContent=t('每组只冲印一种款式，出片后定稿。','Choose one paper for this session. Developing your print locks the design.');
     $('shareNote').textContent=t('也可长按图片保存到相册。','You can also press and hold the image to save it to your photos.');
-    if($('festiveMount'))$('festiveMount').checked=true;
+    const backdrop=$('festiveMount');
+    if(backdrop)backdrop.checked=backdrop.defaultChecked;
     for(const k of fields){const el=$('paper-'+k);el.value=el.dataset.default??'';}
     if(dialog.open)dialog.close();
   }

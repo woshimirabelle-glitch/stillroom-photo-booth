@@ -228,3 +228,15 @@ html[lang=en] .controls>h2{font:italic 34px/.98 var(--serif)}
  .develop-actions{position:sticky;bottom:0;z-index:1;margin:8px -14px -10px;padding:6px 14px max(7px,env(safe-area-inset-bottom));border-top:1px solid #c6b69e;background:#f7f0e0;box-shadow:0 -3px 7px #59402a14}
  .develop-actions #paperNote{margin:3px 0 0}
 }
+
+/* The moving print is a primary action alongside the two photo downloads. */
+.paper-panel #viewReel.reel-cta{
+ display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:12px 0 3px;
+ padding:11px 14px;border:1px solid #692336;border-radius:5px;color:#fff5e5;
+ background:linear-gradient(172deg,#944254,#802a40 48%,#712437);
+ box-shadow:inset 0 1px 1px #f1c3aa7a,inset 0 -2px 3px #3913206e,0 2px 3px #4f322324;
+ font:650 16px/1.25 var(--ui);text-decoration:none;
+}
+.paper-panel #viewReel.reel-cta:hover{background:linear-gradient(172deg,#a04d5c,#812b41)}
+.paper-panel #viewReel.reel-cta:active{box-shadow:inset 0 3px 5px #3e152580;transform:translateY(1px)}
+.play-mark{display:grid;place-items:center;border:1px solid #f8e8cdad;border-radius:50%;width:22px;height:22px;padding-left:2px;font:11px/1 system-ui}

@@ -19,7 +19,7 @@ if (location.pathname.endsWith('/')) {
 }
 </script>
 <link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=15">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=16">
 </head>
 <body>
 <div class="holiday-cover">
@@ -62,7 +62,7 @@ if (location.pathname.endsWith('/')) {
 <button type="button" data-tone="chrome" aria-pressed="false" title="浓色与深黑"><canvas class="thumb chrome" width="192" height="108" aria-hidden="true"></canvas>反转胶片</button>
 <button type="button" data-tone="color" aria-pressed="false" title="保留原有色彩"><canvas class="thumb color" width="192" height="108" aria-hidden="true"></canvas>原色</button>
 </div></fieldset>
-<fieldset id="timers"><legend>自动连拍间隔</legend><div class="segments"><button data-time="4" aria-pressed="false">4 秒</button><button data-time="5" aria-pressed="true">5 秒</button><button data-time="10" aria-pressed="false">10 秒</button></div></fieldset>
+<fieldset id="timers"><legend>自动连拍间隔</legend><div class="segments"><button data-time="3" aria-pressed="false">3 秒</button><button data-time="4" aria-pressed="false">4 秒</button><button data-time="5" aria-pressed="true">5 秒</button><button data-time="10" aria-pressed="false">10 秒</button></div></fieldset>
 <details class="setting-fold"><summary>构图与人像</summary><div class="fold-content"><div class="beauty"><div class="range-label"><label for="beauty">骨相美</label><button id="compare" class="compare" aria-label="按住对比原脸">按住对比</button><output for="beauty" id="amount">55%</output></div>
 <input id="beauty" type="range" min="0" max="100" value="55" aria-describedby="beautyNote"><p id="beautyNote" class="sub">颧面柔光 · 鼻梁明暗 · 下颌层次</p></div>
 <fieldset id="formats"><legend>取景画幅</legend><div class="segments"><button data-format="landscape" aria-pressed="false">横屏 16:9</button><button data-format="portrait" aria-pressed="false">竖屏 9:16</button><button data-format="native" aria-pressed="false">原画幅</button></div></fieldset>
@@ -79,7 +79,7 @@ if (location.pathname.endsWith('/')) {
 </section>
 </div></main>
 <dialog id="guide"><div class="guide-head"><h2>拍摄指南</h2><button class="close" aria-label="关闭指南">×</button></div>
-<ol><li><strong>先看腰线。</strong>把电脑垫到接近眼睛的高度，往后坐，直到头顶、肩膀和腰都进入预览框。横竖屏都保留镜头高度。把头顶对齐上方参考线，下方看见腰线，再开始。窄画幅会收掉左右两侧，原画幅保留整个视野。</li><li><strong>准备好再开始。</strong>按一次「开始自动连拍」，默认每隔 5 秒自动拍一张，共四张。想慢一点可以选 10 秒，拍摄中也可以暂停换姿势。</li><li><strong>调到像自己。</strong>骨相美会随脸调整颧面、鼻梁和下颌光影，保留皮肤纹理。按住对比即可看原脸，银盐是黑白，暖棕保留暖调。</li><li><strong>带走相片。</strong>四张拍完后可选相纸、调标题和胶片效果。确认出片后可下载分享图、四格竖条或出片短片。换一种纸要重新拍一组。背景歌曲可在拍摄时点播，短片可带出纸机声。相机画面只在本机处理，刷新页面会清空这组相片。</li></ol>
+<ol><li><strong>先看腰线。</strong>把电脑垫到接近眼睛的高度，往后坐，直到头顶、肩膀和腰都进入预览框。横竖屏都保留镜头高度。把头顶对齐上方参考线，下方看见腰线，再开始。窄画幅会收掉左右两侧，原画幅保留整个视野。</li><li><strong>准备好再开始。</strong>选好每张之间的间隔，再按一次「开始自动连拍」，相机会自动拍四张。可以选 3、4、5 或 10 秒，默认 5 秒。</li><li><strong>调到像自己。</strong>骨相美会随脸调整颧面、鼻梁和下颌光影，保留皮肤纹理。按住对比即可看原脸，银盐是黑白，暖棕保留暖调。</li><li><strong>带走相片。</strong>四张拍完后可选相纸、调标题和胶片效果。确认出片后可下载分享图、四格竖条或出片短片。换一种纸要重新拍一组。背景歌曲可在拍摄时点播，短片可带出纸机声。相机画面只在本机处理，刷新页面会清空这组相片。</li></ol>
 <button class="primary closeGuide">回到自拍亭</button></dialog>
 <dialog id="paperDialog" aria-labelledby="paperHeading">
 <header class="paper-head"><div><i lang="en">Photo Booth</i><h2 id="paperHeading">选纸出片</h2></div><button id="closePaper" class="close" aria-label="收起相纸">×</button></header>
@@ -99,7 +99,7 @@ if (location.pathname.endsWith('/')) {
 <div class="paper-panel save-panel"><h3>保存你的照片</h3><p class="export-guide">发朋友圈或 Instagram，可选 4:5 分享图。想保留整张相纸，可选四格长条。</p>
 <div class="save-actions"><button id="sharePaper" class="primary" hidden>保存到相册或分享</button><a class="primary" id="saveSocial" download>下载分享图 · 4:5</a><a class="save-strip" id="savePaper" download>下载四格长条</a></div>
 <p id="shareNote" class="save-note" role="status"></p>
-<div class="after-save"><button class="link" id="viewReel">看相纸出片 ↗</button><button class="link" id="retakePaper">重新拍一组</button></div></div></div></dialog>
+<button id="viewReel" class="primary reel-cta" type="button" aria-haspopup="dialog"><span class="play-mark" aria-hidden="true">▶</span><span>播放出片动画</span></button><div class="after-save"><button class="link" id="retakePaper">重新拍一组</button></div></div></div></dialog>
 <dialog id="reelDialog" aria-labelledby="reelTitle"><div class="reel-layout">
 <div class="reel-stage"><canvas id="reelCanvas" width="720" height="1280" aria-label="复古机器的相纸出片动画"></canvas></div>
 <div class="reel-tools"><div class="guide-head"><h2 id="reelTitle">取片口</h2><button class="close" id="closeReel" aria-label="关闭取片口">×</button></div>

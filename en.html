@@ -19,7 +19,7 @@ if (location.pathname.endsWith('/')) {
 }
 </script>
 <link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=15">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=16">
 </head>
 <body>
 <div class="holiday-cover">
@@ -62,7 +62,7 @@ if (location.pathname.endsWith('/')) {
 <button type="button" data-tone="chrome" aria-pressed="false" title="Rich colour and deep blacks"><canvas class="thumb chrome" width="192" height="108" aria-hidden="true"></canvas>Slide film</button>
 <button type="button" data-tone="color" aria-pressed="false" title="Keep the original colours"><canvas class="thumb color" width="192" height="108" aria-hidden="true"></canvas>Original</button>
 </div></fieldset>
-<fieldset id="timers"><legend>Time between shots</legend><div class="segments"><button data-time="4" aria-pressed="false">4 sec</button><button data-time="5" aria-pressed="true">5 sec</button><button data-time="10" aria-pressed="false">10 sec</button></div></fieldset>
+<fieldset id="timers"><legend>Time between shots</legend><div class="segments"><button data-time="3" aria-pressed="false">3 sec</button><button data-time="4" aria-pressed="false">4 sec</button><button data-time="5" aria-pressed="true">5 sec</button><button data-time="10" aria-pressed="false">10 sec</button></div></fieldset>
 <details class="setting-fold"><summary>Framing &amp; portrait light</summary><div class="fold-content"><div class="beauty"><div class="range-label"><label for="beauty">Portrait light</label><button id="compare" class="compare" aria-label="Hold to compare with the original face">Hold to compare</button><output for="beauty" id="amount">55%</output></div>
 <input id="beauty" type="range" min="0" max="100" value="55" aria-describedby="beautyNote"><p id="beautyNote" class="sub">Soft cheek light and subtle definition around the nose and jaw.</p></div>
 <fieldset id="formats"><legend>Frame</legend><div class="segments"><button data-format="landscape" aria-pressed="false">Landscape 16:9</button><button data-format="portrait" aria-pressed="false">Portrait 9:16</button><button data-format="native" aria-pressed="false">Full sensor</button></div></fieldset>
@@ -79,7 +79,7 @@ if (location.pathname.endsWith('/')) {
 </section>
 </div></main>
 <dialog id="guide"><div class="guide-head"><h2>Booth guide</h2><button class="close" aria-label="Close booth guide">×</button></div>
-<ol><li><strong>Frame your portrait.</strong>Set the camera near eye level and step back until your waist is in view. Use the guides for headroom and waistline. Choose Full sensor to keep the entire view.</li><li><strong>Start when you're ready.</strong>Tap once for four automatic shots, five seconds apart by default. Choose ten seconds for more time, or pause between poses.</li><li><strong>Set the portrait light.</strong>Adjust the light around your cheeks, nose and jaw, then hold to compare. Try Silver for black and white or Sepia for a warmer print.</li><li><strong>Collect your print.</strong>Pick a paper, add a caption and make your print. Save the card, the strip or a short film of it coming through the rollers. Each sitting makes one design. Your photos stay on this device and clear when you reload.</li></ol>
+<ol><li><strong>Frame your portrait.</strong>Set the camera near eye level and step back until your waist is in view. Use the guides for headroom and waistline. Choose Full sensor to keep the entire view.</li><li><strong>Start when you're ready.</strong>Choose the time between shots, then tap once to take all four. Pick 3, 4, 5 or 10 seconds. The default is 5.</li><li><strong>Set the portrait light.</strong>Adjust the light around your cheeks, nose and jaw, then hold to compare. Try Silver for black and white or Sepia for a warmer print.</li><li><strong>Collect your print.</strong>Pick a paper, add a caption and make your print. Save the card, the strip or a short film of it coming through the rollers. Each sitting makes one design. Your photos stay on this device and clear when you reload.</li></ol>
 <button class="primary closeGuide">Back to the booth</button></dialog>
 <dialog id="paperDialog" aria-labelledby="paperHeading">
 <header class="paper-head"><div><i lang="en">Photo Booth</i><h2 id="paperHeading">Print room</h2></div><button id="closePaper" class="close" aria-label="Close print room">×</button></header>
@@ -99,7 +99,7 @@ if (location.pathname.endsWith('/')) {
 <div class="paper-panel save-panel"><h3>Save your photos</h3><p class="export-guide">Choose the 4:5 card for Instagram or Moments, or the full strip to keep all four frames.</p>
 <div class="save-actions"><button id="sharePaper" class="primary" hidden>Save to Photos or share</button><a class="primary" id="saveSocial" download>Download photo card · 4:5</a><a class="save-strip" id="savePaper" download>Download four-photo strip</a></div>
 <p id="shareNote" class="save-note" role="status"></p>
-<div class="after-save"><button class="link" id="viewReel">Watch the print develop ↗</button><button class="link" id="retakePaper">Take another set</button></div></div></div></dialog>
+<button id="viewReel" class="primary reel-cta" type="button" aria-haspopup="dialog"><span class="play-mark" aria-hidden="true">▶</span><span>Play print animation</span></button><div class="after-save"><button class="link" id="retakePaper">Take another set</button></div></div></div></dialog>
 <dialog id="reelDialog" aria-labelledby="reelTitle"><div class="reel-layout">
 <div class="reel-stage"><canvas id="reelCanvas" width="720" height="1280" aria-label="Four-frame strip emerging from the print slot"></canvas></div>
 <div class="reel-tools"><div class="guide-head"><h2 id="reelTitle">Print tray</h2><button class="close" id="closeReel" aria-label="Close print tray">×</button></div>

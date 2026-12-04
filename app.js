@@ -12,7 +12,7 @@ let source=poster,mode='sample',phase='idle',cameraStream=null,epoch=0;
 let images=[],frameId=0,lastFrame=-1,lastDetect=-Infinity,lastVideoTime=-1;
 let captureTimer=0,flashTimer=0,lastSecond=-1,deadline=0,flashStarted=false;
 let framing='';
-let currentLens='user',currentDevice='',lensHint='',switching=false;
+let currentLens='user',currentDevice='',lensHint='',switching=false,lensUnavailable=false;
 const devicePortrait=matchMedia('(orientation: portrait) and (max-width: 900px)');
 let formatChosen=false,comparing=false,finishedSheet=null;
 const settings={tone:'warm',time:5,beauty:55,mirror:false,format:devicePortrait.matches?'portrait':'landscape'};
@@ -104,7 +104,7 @@ function update(){
   $('status').textContent=words[0];primaryText(words[1]);$('secondary').textContent=words[2];
   const tools=$('cameraTools'),flip=$('flipCamera');
   tools.hidden=!(switching||(mode==='camera'&&['ready','paused','counting'].includes(phase)));
-  flip.disabled=phase!=='ready';
+  flip.disabled=phase!=='ready';flip.hidden=lensUnavailable;
   $('lensLabel').textContent=switching?t('切换镜头中…','Switching camera…'):lensHint||(currentLens==='environment'?t('后置镜头','Rear camera'):t('自拍镜头','Selfie camera'));
   flip.textContent=currentLens==='environment'?t('切换到自拍','Switch to selfie'):t('切换到后置','Switch to rear');
   $('primary').disabled=phase==='opening';$('total').textContent=String(images.length);
@@ -196,6 +196,7 @@ async function openCamera(lens=currentLens,previous=null,recovery=null){
     const info=track.getSettings();
     currentLens=info.facingMode||namedLens(track.label)||lens;currentDevice=info.deviceId||'';
     mode='camera';source=video;settings.mirror=currentLens!=='environment';switching=false;
+    lensUnavailable=!!recovery;
     if(recovery)lensHint=recovery.note;
     points=null;lastDetect=-Infinity;
     acquired.getVideoTracks()[0].addEventListener('ended',()=>{if(cameraStream===acquired)showIdle(t('相机连接已断开，可以重新开启。','The camera disconnected. Open it again to continue.'));},{once:true});

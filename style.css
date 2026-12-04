@@ -240,3 +240,5 @@ html[lang=en] .controls>h2{font:italic 34px/.98 var(--serif)}
 .paper-panel #viewReel.reel-cta:hover{background:linear-gradient(172deg,#a04d5c,#812b41)}
 .paper-panel #viewReel.reel-cta:active{box-shadow:inset 0 3px 5px #3e152580;transform:translateY(1px)}
 .play-mark{display:grid;place-items:center;border:1px solid #f8e8cdad;border-radius:50%;width:22px;height:22px;padding-left:2px;font:11px/1 system-ui}
+
+#guide .walkthrough-link{display:flex;gap:8px;width:100%;margin:14px 0;text-decoration:none;font:600 15px/1.3 var(--ui);letter-spacing:0}

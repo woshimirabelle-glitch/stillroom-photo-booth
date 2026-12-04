@@ -6,6 +6,11 @@ import {setupPrintroom} from './printroom.js?v=16';
 import {countSet} from './counts.js';
 
 const $=id=>document.getElementById(id);
+// Use the streaming route on the mirror so visitors can seek on mobile.
+if(location.hostname==='stillroom-film-booth.woshimirabelle.chatgpt.site'){
+  const guide=document.querySelector('.walkthrough-link');
+  if(guide)guide.href=guide.href.replace('/assets/lc-pb-guide-','/watch/lc-pb-guide-');
+}
 const poster=$('poster'),video=$('camera'),aperture=$('aperture');
 let preview=$('preview'),draw,tracker,trackState='loading',points=null;
 let source=poster,mode='sample',phase='idle',cameraStream=null,epoch=0;

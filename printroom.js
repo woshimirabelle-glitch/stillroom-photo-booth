@@ -22,6 +22,7 @@ function loadFestiveMount(){
 export function setupPrintroom({onSeal,onReel}){
   const dialog=$('paperDialog'),picker=$('paperChoices'),preview=$('paperPreview');
   let frames=[],timestamp,style,locked=null,pending=0,version=0,saving=false,exported=false;
+  let returnFromReel=false;
   const urls=[];
   const fields=['caption','font','size','exposure','grain','opacity'];
   const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -50,7 +51,7 @@ export function setupPrintroom({onSeal,onReel}){
     queuePaint();
   }
   function reset(){
-    ++version;cancelAnimationFrame(pending);for(const url of urls)URL.revokeObjectURL(url);urls.length=0;
+    returnFromReel=false;++version;cancelAnimationFrame(pending);for(const url of urls)URL.revokeObjectURL(url);urls.length=0;
     frames=[];locked=null;saving=false;exported=false;picker.replaceChildren();$('paperControls').disabled=false;
     $('paperDraft').hidden=false;$('paperSealed').hidden=true;$('paperTweaks').open=false;
     $('paperFinal').removeAttribute('src');$('resultSaved').hidden=true;
@@ -128,7 +129,12 @@ export function setupPrintroom({onSeal,onReel}){
   }
   $('saveSocial').addEventListener('click',noteDownload);
   $('savePaper').addEventListener('click',noteDownload);
-  $('viewReel').onclick=()=>{if(locked){dialog.close();onReel(locked.sheet);}};
+  $('viewReel').onclick=()=>{if(locked){returnFromReel=true;dialog.close();onReel(locked.sheet);}};
+  $('reelDialog').addEventListener('close',()=>{
+    if(!returnFromReel)return;
+    returnFromReel=false;
+    if(locked&&!dialog.open){dialog.showModal();$('saveSocial').focus({preventScroll:true});}
+  });
   $('closePaper').onclick=()=>dialog.close();$('reopenPaper').onclick=()=>dialog.showModal();
   return {start,reset,markExported,open:()=>dialog.showModal(),hasSession:()=>frames.length===4||!!locked,hasUnsaved:()=>frames.length===4||(!!locked&&!exported)};
 }

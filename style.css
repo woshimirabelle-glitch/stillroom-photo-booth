@@ -54,7 +54,7 @@ header{height:39px}.mast{padding:7px 0}.mast h1{font-size:65px}.workspace{margin
 
 #tones .choices{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px}
 #tones canvas.thumb{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;filter:none}
-#timers .segments{grid-template-columns:repeat(3,minmax(0,1fr))}
+#timers .segments{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 /* Winter booth */
 :root{--paper:#f6f0e2;--ink:#302721;--muted:#655b51;--line:#c8bdab;--accent:#742736;--pine:#193a32;--brass:#dfc287;--serif:Baskerville,"Iowan Old Style","Songti SC",STSong,Georgia,serif;--ui:"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif}

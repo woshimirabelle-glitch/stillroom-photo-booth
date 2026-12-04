@@ -3,8 +3,28 @@ import {startFeed,unlockAudio} from './sound.js';
 
 class ReelError extends Error {}
 const SECONDS=7.2;
-const machine=new Image();
-machine.src=new URL('./assets/printer-oxblood.webp',import.meta.url).href;
+// Fractions locate the roller opening in each original photograph.
+const burgundy={file:'printer-oxblood.webp',center:765/1536,y:203/1024,width:702/1536};
+const brassPortrait={file:'brass-rollers.jpg',center:447/900,y:261/1536,width:.825};
+const brassLandscape={file:'brass-wide.jpg',center:.5,y:207/900,width:.86};
+function housing(finish,wide){
+  return finish==='brass'?(wide?brassLandscape:brassPortrait):burgundy;
+}
+const plates=new Map();
+function machineImage(finish,wide){
+  const {file}=housing(finish,wide);
+  if(!plates.has(file)){
+    const image=new Image();image.src=new URL('./assets/'+file,import.meta.url).href;
+    plates.set(file,image);
+  }
+  return plates.get(file);
+}
+async function loadMachine(finish,canvas){
+  const wide=canvas.width>canvas.height;
+  const image=machineImage(finish,wide);
+  try{await image.decode();}
+  catch(error){plates.delete(housing(finish,wide).file);throw error;}
+}
 const clamp01=n=>Math.min(1,Math.max(0,n));
 function ease(value){const n=clamp01(value);return n*n*(3-2*n);}
 function feedFraction(sec){
@@ -13,12 +33,14 @@ function feedFraction(sec){
 
 // The machine photograph is registered at the lower edge of its rubber roller.
 // Both camera angles use the same paint, light source and physical opening.
-const mouth={center:765/1536,y:203/1024,width:702/1536};
 const scenes=new Map();
-function machineScene(wide){
-  if(scenes.has(wide))return scenes.get(wide);
+function machineScene(wide,finish){
+  const key=finish+'/'+wide;
+  if(scenes.has(key))return scenes.get(key);
+  const mouth=housing(finish,wide),machine=machineImage(finish,wide);
   const w=wide?1600:900,h=wide?900:1600;
-  const slotWidth=wide?640:744,axisX=w/2,nipY=wide?121:166;
+  const slotWidth=wide?640:744,axisX=w/2;
+  const nipY=finish==='brass'?(wide?168:205):(wide?121:166);
   const scene=document.createElement('canvas');
   scene.width=wide?1920:1080;scene.height=wide?1080:1920;
   const c=scene.getContext('2d',{alpha:false});
@@ -33,7 +55,7 @@ function machineScene(wide){
   // Preserve the geometry of the roller housing. Below the opening there is only enamel.
   c.drawImage(machine,0,0,iw,edge,dx,dy,drawnWidth,join-dy);
   c.drawImage(machine,0,edge,iw,ih-edge,dx,join,drawnWidth,h-join);
-  const result={plate:scene,w,h,axisX,nipY,slotWidth};scenes.set(wide,result);return result;
+  const result={plate:scene,w,h,axisX,nipY,slotWidth};scenes.set(key,result);return result;
 }
 
 // Sample the full print once. Resizing each narrow row independently can leave
@@ -51,9 +73,9 @@ function printForReel(sheet,width){
   }
   return sizes.get(width);
 }
-export function drawFeed(canvas,sheet,sec){
+export function drawFeed(canvas,sheet,sec,finish='burgundy'){
   const ctx=canvas.getContext('2d',{alpha:false}),wide=canvas.width>canvas.height;
-  const {plate,w,h,axisX,nipY,slotWidth}=machineScene(wide);
+  const {plate,w,h,axisX,nipY,slotWidth}=machineScene(wide,finish);
   const ratio=sheet.width/sheet.height;
   const paperH=Math.min(wide?708:1330,(slotWidth*.87)/ratio),paperW=paperH*ratio;
   const fraction=feedFraction(sec),length=paperH*fraction;
@@ -123,7 +145,7 @@ export function drawFeed(canvas,sheet,sec){
   ctx.drawImage(plate,0,(nipY-2)*crop,plate.width,3*crop,0,nipY-2,w,3);
   ctx.restore();
 }
-function animate(canvas,sheet,signal,progress){
+function animate(canvas,sheet,finish,signal,progress){
   return new Promise((resolve,reject)=>{
     let handle=0,start=performance.now();
     const abort=()=>{cancelAnimationFrame(handle);reject(new DOMException('Stopped','AbortError'));};
@@ -131,7 +153,7 @@ function animate(canvas,sheet,signal,progress){
     signal.addEventListener('abort',abort,{once:true});
     function frame(now){
       const seconds=Math.min(SECONDS,(now-start)/1000);
-      drawFeed(canvas,sheet,seconds);progress?.(seconds/SECONDS);
+      drawFeed(canvas,sheet,seconds,finish);progress?.(seconds/SECONDS);
       if(seconds<SECONDS)handle=requestAnimationFrame(frame);
       else{signal.removeEventListener('abort',abort);resolve();}
     }
@@ -143,9 +165,9 @@ function mimeOptions(sound){
   const types=sound?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
   return types.filter(t=>MediaRecorder.isTypeSupported(t));
 }
-export async function recordFeed(canvas,sheet,{signal,sound,progress}){
-  await machine.decode();signal.throwIfAborted();
-  drawFeed(canvas,sheet,0);
+export async function recordFeed(canvas,sheet,{signal,sound,progress,finish='burgundy'}){
+  await loadMachine(finish,canvas);signal.throwIfAborted();
+  drawFeed(canvas,sheet,0,finish);
   const stream=canvas.captureStream(24);
   let feed,rec,stopped;
   try{
@@ -164,7 +186,7 @@ export async function recordFeed(canvas,sheet,{signal,sound,progress}){
     });
     // Propagate encoder failures without waiting for the animation to finish.
     rec.start(250);
-    await Promise.race([animate(canvas,sheet,signal,progress),stopped]);
+    await Promise.race([animate(canvas,sheet,finish,signal,progress),stopped]);
     if(rec.state!=='inactive')rec.stop();
     const blob=await stopped;
     if(!blob.size)throw new ReelError(t('没有生成视频，请重试。','The video could not be created. Try again.'));
@@ -176,66 +198,78 @@ export async function recordFeed(canvas,sheet,{signal,sound,progress}){
 }
 export function setupReel({saveStrip,soundOn,defaultLayout,onExport=()=>{}}){
   const $=id=>document.getElementById(id),dialog=$('reelDialog'),canvas=$('reelCanvas');
-  let original=null,sheet=null,layout='',task=null,feed=null,objectUrl='',busy=false;
+  let original=null,sheet=null,layout='',finish='burgundy',task=null,feed=null,busy=false;
+  const recordings=new Map();
+  const variantKey=()=>layout+'/'+finish;
+  const label=()=>layout==='landscape'?t('横版','landscape'):t('竖版','portrait');
+  const finishLabel=()=>finish==='brass'?t('黄铜金','Brass'):t('酒红色','Burgundy');
+  const filePrefix=()=>'Last Christmas Photo Booth-'+label()+'-'+finishLabel();
   const canRecord=!!canvas.captureStream&&mimeOptions(false).length>0;
   function stop(){
     task?.abort();task=null;feed?.stop();feed=null;busy=false;
   }
   function buttons(){
-    $('exportReel').hidden=!!objectUrl;$('movieFile').hidden=!objectUrl;
-    $('reelFormats').disabled=busy;
+    const saved=recordings.get(variantKey()),link=$('movieFile');
+    $('exportReel').hidden=!!saved;link.hidden=!saved;
+    if(saved){
+      link.href=saved.url;link.download=saved.name;
+      link.textContent=t('下载 ','Download ')+saved.ext.toUpperCase()+' ↓';
+    }else{link.removeAttribute('href');link.removeAttribute('download');}
+    $('reelFormats').disabled=busy;$('reelFinishes').disabled=busy;
     $('exportReel').disabled=busy||!canRecord;$('playReel').disabled=busy;
   }
   async function play(){
     stop();const active=task=new AbortController();
-    await machine.decode();if(active.signal.aborted)return;
+    $('reelStatus').textContent=t('正在准备取片口…','Preparing the print slot…');
+    await loadMachine(finish,canvas);if(active.signal.aborted)return;
     $('reelStatus').textContent=canRecord?t('相纸正从滚轴下方送出。','Your strip is coming through the rollers.'):t('此浏览器可观看出片与保存相纸。','You can watch the reel and save the print in this browser.');
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-      drawFeed(canvas,sheet,SECONDS);$('reelStatus').textContent=t('四格相纸已就绪。','Your four-frame strip is ready.');return;
+      drawFeed(canvas,sheet,SECONDS,finish);$('reelStatus').textContent=t('四格相纸已就绪。','Your four-frame strip is ready.');return;
     }
     if(soundOn()){await unlockAudio();if(active.signal.aborted)return;feed=startFeed(false,true);}
-    try{await animate(canvas,sheet,active.signal);}finally{if(task===active){feed?.stop();feed=null;}}
+    try{await animate(canvas,sheet,finish,active.signal);}finally{if(task===active){feed?.stop();feed=null;}}
     if(task===active&&canRecord)$('reelStatus').textContent=t('四格相纸已送出，可以保存了。','Your strip is ready to save.');
   }
   function errorStatus(error){if(error.name!=='AbortError')$('reelStatus').textContent=error instanceof ReelError?error.message:t('出片暂时中断，请重试。','The reel stopped. Try again.');}
   function clear(){
-    stop();if(objectUrl)URL.revokeObjectURL(objectUrl);
-    objectUrl='';$('movieFile').removeAttribute('href');sheet=null;original=null;buttons();
+    stop();for(const saved of recordings.values())URL.revokeObjectURL(saved.url);
+    recordings.clear();sheet=null;original=null;buttons();
   }
-  function selectLayout(next){
-    stop();if(objectUrl)URL.revokeObjectURL(objectUrl);
-    objectUrl='';$('movieFile').removeAttribute('href');
-    layout=next;const wide=layout==='landscape';
-    canvas.width=wide?1920:1080;canvas.height=wide?1080:1920;
+  function selectVariant(nextLayout,nextFinish){
+    stop();layout=nextLayout;finish=nextFinish;const wide=layout==='landscape';
+    const width=wide?1920:1080,height=wide?1080:1920;
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
     sheet=original;
     dialog.classList.toggle('wide',wide);
     for(const b of $('reelFormats').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.layout===layout));
+    for(const b of $('reelFinishes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.finish===finish));
     buttons();play().catch(errorStatus);
   }
   function open(next,title){
     $('reelCaption').textContent=title;if(!dialog.open)dialog.showModal();
-    if(next!==original){clear();original=next;selectLayout(defaultLayout());}
+    if(next!==original){clear();original=next;selectVariant(defaultLayout(),'burgundy');}
     else{buttons();play().catch(errorStatus);}
   }
-  $('reelFormats').onclick=e=>{const button=e.target.closest('[data-layout]');if(button&&button.dataset.layout!==layout)selectLayout(button.dataset.layout);};
-  const label=()=>layout==='landscape'?t('横版','landscape'):t('竖版','portrait');
+  $('reelFormats').onclick=e=>{const button=e.target.closest('[data-layout]');if(button&&button.dataset.layout!==layout)selectVariant(button.dataset.layout,finish);};
+  $('reelFinishes').onclick=e=>{const button=e.target.closest('[data-finish]');if(button&&button.dataset.finish!==finish)selectVariant(layout,button.dataset.finish);};
   $('stillFromReel').onclick=async()=>{
     const still=document.createElement('canvas');still.width=canvas.width;still.height=canvas.height;
-    const paper=sheet,name='Last Christmas Photo Booth-'+label()+t('出片定格.png','-still.png');
-    try{await machine.decode();drawFeed(still,paper,SECONDS);saveStrip(still,name);onExport();}catch(e){errorStatus(e);}
+    const paper=sheet,chosen=finish,name=filePrefix()+t('-出片定格.png','-still.png');
+    try{await loadMachine(chosen,still);drawFeed(still,paper,SECONDS,chosen);saveStrip(still,name);onExport();}catch(e){errorStatus(e);}
   };
   $('playReel').onclick=()=>play().catch(errorStatus);
   $('exportReel').onclick=async()=>{
     stop();busy=true;buttons();const active=task=new AbortController();
     try{
-      const blob=await recordFeed(canvas,sheet,{signal:active.signal,sound:soundOn(),progress:n=>{
+      const blob=await recordFeed(canvas,sheet,{finish,signal:active.signal,sound:soundOn(),progress:n=>{
         $('reelStatus').textContent=t('正在生成短片 · ','Creating your reel · ')+Math.round(n*100)+'%';
       }});
       if(active.signal.aborted)return;
-      objectUrl=URL.createObjectURL(blob);
-      const ext=blob.type.includes('mp4')?'mp4':'webm',file=$('movieFile');
-      file.href=objectUrl;file.download='Last Christmas Photo Booth-'+label()+t('出片.','-reel.')+ext;file.textContent=t('下载 ','Download ')+ext.toUpperCase()+' ↓';
-      $('reelStatus').textContent=t('视频已生成，可再次下载。','Your video is ready. You can download it again.');file.hidden=false;file.click();
+      const ext=blob.type.includes('mp4')?'mp4':'webm';
+      const name=filePrefix()+t('-出片.','-reel.')+ext;
+      recordings.set(variantKey(),{url:URL.createObjectURL(blob),name,ext});buttons();
+      $('reelStatus').textContent=t('视频已生成，可再次下载。','Your video is ready. You can download it again.');
+      $('movieFile').click();
     }catch(e){errorStatus(e);}finally{if(task===active){busy=false;buttons();}}
   };
   $('closeReel').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{stop();buttons();});

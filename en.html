@@ -11,7 +11,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_GB"><meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=9">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=13">
 </head>
 <body>
 <div class="holiday-cover">
@@ -90,10 +90,11 @@
 <a class="link" id="savePaper" download>Save photo strip ↓</a><button class="link" id="viewReel">Watch the print develop ↗</button><button class="link" id="retakePaper">Take another set</button>
 <p class="sub" id="shareNote">You can also touch and hold the image to save it.</p></div></div></dialog>
 <dialog id="reelDialog" aria-labelledby="reelTitle"><div class="reel-layout">
-<div class="reel-stage"><canvas id="reelCanvas" width="720" height="1280" aria-label="Four-frame strip emerging from the burgundy print slot"></canvas></div>
+<div class="reel-stage"><canvas id="reelCanvas" width="720" height="1280" aria-label="Four-frame strip emerging from the print slot"></canvas></div>
 <div class="reel-tools"><div class="guide-head"><h2 id="reelTitle">Print tray</h2><button class="close" id="closeReel" aria-label="Close print tray">×</button></div>
 <p id="reelCaption">Photo strip</p><p class="sub" id="reelStatus" role="status"></p>
-<fieldset id="reelFormats"><legend>Video format</legend><div class="segments"><button data-layout="portrait" aria-pressed="true">Portrait 9:16</button><button data-layout="landscape" aria-pressed="false">Landscape 16:9</button></div></fieldset>
+<fieldset id="reelFinishes" class="reel-options"><legend>Print slot color</legend><div class="segments"><button type="button" data-finish="burgundy" aria-pressed="true">Burgundy</button><button type="button" data-finish="brass" aria-pressed="false">Brass gold</button></div></fieldset>
+<fieldset id="reelFormats" class="reel-options"><legend>Video format</legend><div class="segments"><button data-layout="portrait" aria-pressed="true">Portrait 9:16</button><button data-layout="landscape" aria-pressed="false">Landscape 16:9</button></div></fieldset>
 <button class="primary" id="exportReel">Save print reel</button><a class="primary" hidden id="movieFile" download>Download video ↓</a>
 <button id="stillFromReel" class="link">Save a still ↓</button><button id="reelMusic" class="link reel-music">♫  Music</button><div class="reel-links"><button id="playReel" class="link">Play again ↻</button><button id="stripFromReel" class="link">Save photo strip ↓</button></div></div></div></dialog>
 <dialog id="music" aria-labelledby="musicHeading"><div class="guide-head"><h2 id="musicHeading">Booth music</h2><button class="close" id="musicClose" aria-label="Close music player">×</button></div>
@@ -102,5 +103,5 @@
 <button id="restoreMusic" class="link" hidden>Restore Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
 <button id="musicBack" class="primary">Close player</button></dialog>
 <div id="flashLight" aria-hidden="true"></div>
-<script type="module" src="./app.js?v=12"></script>
+<script type="module" src="./app.js?v=13"></script>
 </body></html>

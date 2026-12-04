@@ -38,7 +38,7 @@ header{height:39px}.mast{padding:7px 0}.mast h1{font-size:65px}.workspace{margin
 #bodyGuide span{position:absolute;left:7%;width:86%;display:flex;align-items:center;gap:8px}
 #bodyGuide span::after{content:"";width:clamp(18px,7%,54px);border-top:1px dashed #fff7dbb8}
 #bodyGuide span:first-child{top:16%}#bodyGuide span:last-child{bottom:7%}
-#reelFormats{margin:4px 0 12px}#reelFormats legend{font:500 13px var(--ui);margin-bottom:5px}#reelFormats .segments{grid-template-columns:1fr 1fr}#reelFormats button{font-size:13px}
+.reel-options{margin:4px 0 12px}.reel-options legend{font:500 13px var(--ui);margin-bottom:5px}.reel-options .segments{grid-template-columns:1fr 1fr}.reel-options button{font-size:13px}
 #reelDialog.wide{width:min(94vw,1050px)}.wide .reel-stage{flex:1;width:auto;display:grid;align-items:center}.wide .reel-tools{flex:none}
 @media(max-width:740px){#reelDialog.wide{width:min(94vw,590px)}.wide .reel-stage{width:100%}#reelDialog{max-height:92dvh;overflow:auto}}
 
@@ -144,3 +144,6 @@ html[lang=en] .controls>h2{font:italic 34px/.98 var(--serif)}
 
 .mast h1[lang=en] span{display:inline-block}
 @media(max-width:740px){.mast h1[lang=en]{font-size:clamp(32px,8.5vw,48px);max-width:77%}.mast h1[lang=en] span{display:block}}
+
+#reelFinishes button::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.45em;border:1px solid #ffffffaa;border-radius:50%;vertical-align:baseline;background:#632837}
+#reelFinishes [data-finish=brass]::before{background:#b58b4a}

@@ -115,8 +115,6 @@ function update(){
   $('people').disabled=$('countMe').disabled=['counting','paused','done'].includes(phase);
   $('reelLabel').textContent=finishedSheet?t('查看本组相纸和取片视频','View your print and reel'):paperRoom.hasSession()?t('继续选纸','Continue choosing paper'):t('预览五款相纸','Preview the five paper styles');
   $('countdown').hidden=phase!=='counting'&&phase!=='paused';
-  $('mobileControl').hidden=!['idle','ready','counting','paused'].includes(phase);
-  $('mobileControl').textContent=phase==='idle'?t('开启相机','Open camera'):phase==='ready'?t('开始自动连拍','Take four photos'):phase==='paused'?t('继续','Resume'):t('暂停','Pause');
   $('bodyGuide').hidden=mode!=='camera'||!['ready','counting','paused'].includes(phase);
   beautyStatus();
 }
@@ -297,14 +295,17 @@ const paperRoom=setupPrintroom({
   },
   onReel:sheet=>reel.open(sheet,t('四格相纸 · 取片口','Four-frame strip · Print slot'))
 });
-// Language links navigate to a fresh document, so in-memory photos would be lost.
+// Keep direct language links shareable while protecting an unfinished sitting.
 window.stillroomHasUnsavedSession=()=>phase==='counting'||phase==='paused'||paperRoom.hasUnsaved()||reel.isExporting();
-$('languageLink')?.addEventListener('click',event=>{
-  const link=event.currentTarget;
-  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
-     (link.target&&link.target!=='_self')||!window.stillroomHasUnsavedSession())return;
-  const question=t('切换语言会离开本页，这组尚未保存的照片将丢失。要继续吗？','Switching languages will leave this page and discard your unsaved photos. Continue?');
-  if(!window.confirm(question))event.preventDefault();
+document.querySelector('.language-switch').addEventListener('click',event=>{
+  const link=event.target.closest('a[data-lang]');
+  if(!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  if(link.hasAttribute('aria-current'))event.preventDefault();
+  else if(window.stillroomHasUnsavedSession()){
+    const question=t('切换语言会离开本页，这组尚未保存的照片将丢失。要继续吗？','Switching languages will leave this page and discard your unsaved photos. Continue?');
+    if(!window.confirm(question)){event.preventDefault();return;}
+  }
+  try{localStorage.setItem('booth-language',link.dataset.lang);}catch{}
 });
 $('retakePaper').onclick=()=>{$('paperDialog').close();openCamera();};
 $('people').onclick=e=>{
@@ -348,7 +349,7 @@ function showPlayer(){
   player.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
   player.src='https://open.spotify.com/embed/track/6wn2nmFn3wDuiMldRiuRuL?theme=0';$('musicSlot').append(player);
 }
-function openMusic(){showPlayer();if(!$('music').open)$('music').showModal();}
+function openMusic(){if(phase==='counting')pause();showPlayer();if(!$('music').open)$('music').showModal();}
 $('musicOpen').onclick=openMusic;$('reelMusic').onclick=openMusic;
 $('musicClose').onclick=$('musicBack').onclick=()=>$('music').close();
 $('musicFile').onchange=async e=>{
@@ -356,15 +357,13 @@ $('musicFile').onchange=async e=>{
   if(localTrack)URL.revokeObjectURL(localTrack);localTrack=URL.createObjectURL(file);
   $('musicSlot').replaceChildren();const player=$('localMusic');player.src=localTrack;player.hidden=false;
   try{await player.play();}catch{player.focus();}
-  $('musicOpen').querySelector('span').textContent='♫　'+file.name;
-  $('musicOpen').querySelector('small').textContent=t('本机音乐','Local audio');
+  $('trackName').textContent=file.name;
   $('restoreMusic').hidden=false;
 };
 $('restoreMusic').onclick=()=>{
   const player=$('localMusic');player.pause();player.removeAttribute('src');player.load();player.hidden=true;
   if(localTrack)URL.revokeObjectURL(localTrack);localTrack='';$('musicFile').value='';
-  $('musicOpen').querySelector('span').textContent='♫　Last Christmas';
-  $('musicOpen').querySelector('small').textContent='Wham!　▸';$('restoreMusic').hidden=true;showPlayer();
+  $('trackName').textContent='Last Christmas';$('restoreMusic').hidden=true;showPlayer();
 };
 $('tones').onclick=event=>{
   const choice=event.target.closest('[data-tone]');if(!choice)return;
@@ -380,7 +379,6 @@ $('beauty').oninput=()=>{settings.beauty=Number($('beauty').value);$('amount').t
 $('audition').onclick=async()=>{await unlockAudio();shutter();};
 $('sound').onchange=()=>{if($('sound').checked)unlockAudio();};
 $('primary').onclick=runPrimary;$('secondary').onclick=runSecondary;
-const mobileControl=document.createElement('button');mobileControl.id='mobileControl';mobileControl.className='primary';mobileControl.onclick=runPrimary;mobileControl.hidden=true;document.querySelector('.actions').prepend(mobileControl);
 $('guideOpen').onclick=()=>{if(phase==='counting')pause();$('guide').showModal();};
 for(const btn of $('guide').querySelectorAll('button'))btn.onclick=()=>$('guide').close();
 $('guide').onclick=event=>{if(event.target===$('guide'))$('guide').close();};

@@ -10,13 +10,21 @@
 <meta property="og:image" content="https://woshimirabelle-glitch.github.io/stillroom-photo-booth/assets/christmas-share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary_large_image">
+<script>
+if (location.pathname.endsWith('/')) {
+  let language;
+  try { language = localStorage.getItem('booth-language'); } catch {}
+  if (language !== 'en' && language !== 'zh') language = (navigator.languages?.[0] || navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  if (language === 'en') location.replace('./en.html' + location.search + location.hash);
+}
+</script>
 <link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=14">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=15">
 </head>
 <body>
 <div class="holiday-cover">
 <header class="site-head"><span class="wordmark" lang="en">Photo Booth</span>
-<nav aria-label="拍摄帮助与语言"><button id="guideOpen" class="link">拍摄指南</button><a id="languageLink" href="./en.html" lang="en" hreflang="en">English</a></nav></header>
+<nav aria-label="拍摄帮助与语言"><button id="guideOpen" class="link">拍摄指南</button><div class="language-switch" role="group" aria-label="语言选择"><a data-lang="zh" lang="zh-CN" hreflang="zh-CN" href="./index.html" aria-current="page">&#20013;&#25991;</a><a data-lang="en" lang="en" hreflang="en" href="./en.html">English</a></div></nav></header>
 <div class="mast"><h1 lang="en"><span>Last Christmas</span> <span>Photo Booth</span></h1><p>拍四张胶片人像，冲印一张圣诞纪念照。</p></div>
 </div>
 <main>
@@ -35,7 +43,8 @@
 <div id="cameraTools" class="camera-tools" hidden><span id="lensLabel" role="status"></span><button id="flipCamera" type="button">切换镜头</button></div>
 <p id="notice" role="status"></p>
 <div class="actions"><button id="primary" class="primary"><svg width="22" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 5h4l1.7-2.8h6.6L17 5h4a1.4 1.4 0 0 1 1.4 1.4v10.4a1.4 1.4 0 0 1-1.4 1.4H3a1.4 1.4 0 0 1-1.4-1.4V6.4A1.4 1.4 0 0 1 3 5z"/><circle cx="12" cy="11.2" r="4"/></svg><span>开启相机</span></button>
-<button id="secondary" class="link secondary">用样片试拍</button></div>
+<button id="musicOpen" class="music-button" aria-haspopup="dialog"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 17V6l11-3v11M9 9l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg><span><b>播放音乐</b><small id="trackName">Last Christmas</small></span></button></div>
+<button id="secondary" class="link secondary booth-alternative">用样片试拍</button>
 <button id="openReel" class="dispense-link"><img src="./assets/print-preview.jpg?v=12" alt=""><span><b>取片口</b><small id="reelLabel">预览五款相纸</small></span><span class="reel-arrow" aria-hidden="true">↗</span></button>
 <div id="results" hidden>
 <div class="results-head"><h2>本组相纸</h2><button class="link" id="reopenPaper">查看本组相纸</button></div>
@@ -44,7 +53,7 @@
 </section>
 <section class="controls" aria-labelledby="settingsTitle">
 <h2 id="settingsTitle">拍摄设置</h2>
-<fieldset id="tones"><legend>胶片色调</legend><div class="choices">
+<fieldset id="tones"><legend>选择胶片滤镜</legend><p class="field-hint">点选样片，在取景框里看效果。</p><div class="choices">
 <button type="button" data-tone="warm" aria-pressed="true" title="低饱和暖棕"><canvas class="thumb warm" width="192" height="108" aria-hidden="true"></canvas>暖棕</button>
 <button type="button" data-tone="silver" aria-pressed="false" title="银盐黑白"><canvas class="thumb silver" width="192" height="108" aria-hidden="true"></canvas>银盐</button>
 <button type="button" data-tone="daylight" aria-pressed="false" title="柔和日光与暖肤色"><canvas class="thumb daylight" width="192" height="108" aria-hidden="true"></canvas>日光负片</button>
@@ -65,7 +74,7 @@
 
 <label class="stat-choice"><input type="checkbox" id="countMe" checked> 参加拍摄统计</label><p class="sub stat-note">仅记录匿名浏览器编号、拍摄人次和相纸款式。照片留在本机。</p>
 </div></details>
-<button id="musicOpen" class="music-button"><span>♫ &nbsp; Last Christmas</span><small>Wham! &nbsp; ▷</small></button>
+
 
 </section>
 </div></main>
@@ -77,17 +86,17 @@
 <div id="paperDraft" class="paper-layout"><div class="paper-lightbox"><canvas id="paperPreview" aria-label="当前四格竖条预览"></canvas></div>
 <fieldset id="paperControls" class="paper-panel"><legend class="sr-only">相纸设置</legend>
 <h3>选一张相纸</h3><div id="paperChoices"></div>
-<details id="paperTweaks"><summary>自己调一调</summary>
-<label>相纸标题<input id="paper-caption" maxlength="36" autocomplete="off"></label>
-<label>字体<select id="paper-font" data-default="default"><option value="default">模板字体</option><option value="serif">经典衬线</option><option value="script">手写</option><option value="mono">打字机</option></select></label>
-<label>字号<input type="range" id="paper-size" min="70" max="130" data-default="100"></label>
+<div class="lettering"><h3>给相纸题字 <small>可选</small></h3><label>照片上的文字<input id="paper-caption" maxlength="36" autocomplete="off"></label>
+<label>选择字体<select id="paper-font" data-default="default"><option value="default">模板字体</option><option value="serif">经典衬线</option><option value="script">手写</option><option value="mono">打字机</option></select></label>
+<label>字号<input type="range" id="paper-size" min="70" max="130" data-default="100"></label></div>
+<details id="paperTweaks"><summary>调整曝光、颗粒和滤镜浓度</summary>
 <label>曝光<input type="range" id="paper-exposure" min="-30" max="30" data-default="0"></label>
 <label>胶片颗粒<input type="range" id="paper-grain" min="0" max="100" data-default="24"></label>
 <label>滤镜透明度<input type="range" id="paper-opacity" min="0" max="100" data-default="85"></label></details>
 <label class="festive-mount"><input type="checkbox" id="festiveMount"> 添加圣诞树背景 <small>4:5</small></label>
-<button id="sealPaper" class="primary">确认出片</button><p class="sub" id="paperNote">每组只冲印一种款式，出片后定稿。</p></fieldset></div>
+<div class="develop-actions"><button id="sealPaper" class="primary">冲印并前往保存</button><p class="sub" id="paperNote">每组只冲印一种款式，出片后定稿。</p></div></fieldset></div>
 <div id="paperSealed" hidden class="paper-layout"><div class="paper-lightbox"><img id="paperFinal" alt="可长按保存的四格分享图"></div>
-<div class="paper-panel save-panel"><h3>保存你的照片</h3>
+<div class="paper-panel save-panel"><h3>保存你的照片</h3><p class="export-guide">发朋友圈或 Instagram，可选 4:5 分享图。想保留整张相纸，可选四格长条。</p>
 <div class="save-actions"><button id="sharePaper" class="primary" hidden>保存到相册或分享</button><a class="primary" id="saveSocial" download>下载分享图 · 4:5</a><a class="save-strip" id="savePaper" download>下载四格长条</a></div>
 <p id="shareNote" class="save-note" role="status"></p>
 <div class="after-save"><button class="link" id="viewReel">看相纸出片 ↗</button><button class="link" id="retakePaper">重新拍一组</button></div></div></div></dialog>
@@ -100,10 +109,10 @@
 <button class="primary" id="exportReel">保存出片视频</button><a class="primary" hidden id="movieFile" download>下载视频 ↓</a>
 <button id="stillFromReel" class="link">保存出片定格 ↓</button><button id="reelMusic" class="link reel-music">♫　背景音乐</button><div class="reel-links"><button id="playReel" class="link">重新出片 ↻</button></div><button id="stripFromReel" class="save-strip">下载四格长条</button><p id="reelSaveNote" class="save-note" role="status"></p></div></div></dialog>
 <dialog id="music" aria-labelledby="musicHeading"><div class="guide-head"><h2 id="musicHeading">背景音乐</h2><button class="close" id="musicClose" aria-label="收起音乐播放器">×</button></div>
-<div id="musicSlot"></div>
+<p class="field-hint">点播放器内的播放键，收起后可以边听边拍。</p><div id="musicSlot"></div>
 <p class="sub"><a href="https://open.spotify.com/track/6wn2nmFn3wDuiMldRiuRuL" target="_blank" rel="noopener noreferrer">在 Spotify 播放 ↗</a>　<label for="musicFile" class="pick-file">选本机音乐</label><input id="musicFile" type="file" accept="audio/*" class="file"></p>
 <button id="restoreMusic" class="link" hidden>切回 Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
 <button id="musicBack" class="primary">收起播放器</button></dialog>
 <div id="flashLight" aria-hidden="true"></div>
-<script type="module" src="./app.js?v=14"></script>
+<script type="module" src="./app.js?v=15"></script>
 </body></html>

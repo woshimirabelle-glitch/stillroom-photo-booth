@@ -246,16 +246,20 @@ export function setupReel({saveStrip,soundOn,defaultLayout,onExport=()=>{}}){
     buttons();play().catch(errorStatus);
   }
   function open(next,title){
+    $('reelSaveNote').textContent=t('下载后，可在浏览器的下载列表中找到文件。','Find saved files in your browser’s downloads list.');
     $('reelCaption').textContent=title;if(!dialog.open)dialog.showModal();
     if(next!==original){clear();original=next;selectVariant(defaultLayout(),'burgundy');}
     else{buttons();play().catch(errorStatus);}
   }
   $('reelFormats').onclick=e=>{const button=e.target.closest('[data-layout]');if(button&&button.dataset.layout!==layout)selectVariant(button.dataset.layout,finish);};
   $('reelFinishes').onclick=e=>{const button=e.target.closest('[data-finish]');if(button&&button.dataset.finish!==finish)selectVariant(layout,button.dataset.finish);};
+  function downloaded(filename){
+    $('reelSaveNote').textContent=filename+t(' · 在浏览器的下载列表中查看。',' · Open your browser’s downloads list to find the file.');onExport();
+  }
   $('stillFromReel').onclick=async()=>{
     const still=document.createElement('canvas');still.width=canvas.width;still.height=canvas.height;
     const paper=sheet,chosen=finish,name=filePrefix()+t('-出片定格.png','-still.png');
-    try{await loadMachine(chosen,still);drawFeed(still,paper,SECONDS,chosen);saveStrip(still,name);onExport();}catch(e){errorStatus(e);}
+    try{await loadMachine(chosen,still);drawFeed(still,paper,SECONDS,chosen);saveStrip(still,name);downloaded(name);}catch(e){errorStatus(e);}
   };
   $('playReel').onclick=()=>play().catch(errorStatus);
   $('exportReel').onclick=async()=>{
@@ -273,8 +277,11 @@ export function setupReel({saveStrip,soundOn,defaultLayout,onExport=()=>{}}){
     }catch(e){errorStatus(e);}finally{if(task===active){busy=false;buttons();}}
   };
   $('closeReel').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{stop();buttons();});
-  $('stripFromReel').onclick=()=>{saveStrip(sheet,'Last Christmas Photo Booth-'+label()+t('四格相纸.png','-photo-strip.png'));onExport();};
-  $('movieFile').addEventListener('click',onExport);
+  $('stripFromReel').onclick=()=>{
+    const name='Last Christmas Photo Booth-'+label()+t('四格相纸.png','-photo-strip.png');
+    saveStrip(sheet,name);downloaded(name);
+  };
+  $('movieFile').addEventListener('click',event=>downloaded(event.currentTarget.download));
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open){
     stop();buttons();$('reelStatus').textContent=t('已暂停。回到页面后可以重播或重新生成。','Paused. Return to this page to replay or create the video again.');
   }});

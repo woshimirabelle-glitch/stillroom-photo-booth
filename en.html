@@ -11,7 +11,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_GB"><meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="en" href="./en.html"><link rel="alternate" hreflang="zh-CN" href="./index.html">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=13">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=14">
 </head>
 <body>
 <div class="holiday-cover">
@@ -32,12 +32,13 @@
 <div id="countdown" hidden aria-hidden="true"><small id="poseLabel"></small><b id="seconds"></b></div>
 </div><div class="rail lower" aria-hidden="true"><span>▶ &nbsp;<span id="filmNo">01</span></span><span>35 MM &nbsp; ◁</span></div></div>
 <div class="caption" aria-live="polite"><span id="status">Sample preview</span><span class="counter"><span id="total">0</span> / 4</span></div>
+<div id="cameraTools" class="camera-tools" hidden><span id="lensLabel" role="status"></span><button id="flipCamera" type="button">Switch camera</button></div>
 <p id="notice" role="status"></p>
 <div class="actions"><button id="primary" class="primary"><svg width="22" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 5h4l1.7-2.8h6.6L17 5h4a1.4 1.4 0 0 1 1.4 1.4v10.4a1.4 1.4 0 0 1-1.4 1.4H3a1.4 1.4 0 0 1-1.4-1.4V6.4A1.4 1.4 0 0 1 3 5z"/><circle cx="12" cy="11.2" r="4"/></svg><span>Open camera</span></button>
 <button id="secondary" class="link secondary">Try the demo</button></div>
 <button id="openReel" class="dispense-link"><img src="./assets/print-preview.jpg?v=12" alt=""><span><b>Print tray</b><small id="reelLabel">Preview all five papers</small></span><span class="reel-arrow" aria-hidden="true">↗</span></button>
 <div id="results" hidden>
-<div class="results-head"><h2>Your prints</h2><button class="link" id="reopenPaper">View print ↗</button></div>
+<div class="results-head"><h2>Your prints</h2><button class="link" id="reopenPaper">Open this print</button></div>
 <div id="resultSaved" hidden><img id="finalPreview" alt="Your finished four-frame photo card"></div>
 </div>
 </section>
@@ -86,9 +87,10 @@
 <label class="festive-mount"><input type="checkbox" id="festiveMount"> Add Christmas tree backdrop <small>4:5</small></label>
 <button id="sealPaper" class="primary">Make my print</button><p class="sub" id="paperNote">Choose carefully. Each sitting makes one finished design.</p></fieldset></div>
 <div id="paperSealed" hidden class="paper-layout"><div class="paper-lightbox"><img id="paperFinal" alt="Your four-frame card. Touch and hold to save."></div>
-<div class="paper-panel"><h3>Your print is ready</h3><a class="primary" id="saveSocial" download>Save photo card · 4:5</a><button id="sharePaper" class="primary" hidden>Share with friends</button>
-<a class="link" id="savePaper" download>Save photo strip ↓</a><button class="link" id="viewReel">Watch the print develop ↗</button><button class="link" id="retakePaper">Take another set</button>
-<p class="sub" id="shareNote">You can also touch and hold the image to save it.</p></div></div></dialog>
+<div class="paper-panel save-panel"><h3>Save your photos</h3>
+<div class="save-actions"><button id="sharePaper" class="primary" hidden>Save to Photos or share</button><a class="primary" id="saveSocial" download>Download photo card · 4:5</a><a class="save-strip" id="savePaper" download>Download four-photo strip</a></div>
+<p id="shareNote" class="save-note" role="status"></p>
+<div class="after-save"><button class="link" id="viewReel">Watch the print develop ↗</button><button class="link" id="retakePaper">Take another set</button></div></div></div></dialog>
 <dialog id="reelDialog" aria-labelledby="reelTitle"><div class="reel-layout">
 <div class="reel-stage"><canvas id="reelCanvas" width="720" height="1280" aria-label="Four-frame strip emerging from the print slot"></canvas></div>
 <div class="reel-tools"><div class="guide-head"><h2 id="reelTitle">Print tray</h2><button class="close" id="closeReel" aria-label="Close print tray">×</button></div>
@@ -96,12 +98,12 @@
 <fieldset id="reelFinishes" class="reel-options"><legend>Print slot color</legend><div class="segments"><button type="button" data-finish="burgundy" aria-pressed="true">Burgundy</button><button type="button" data-finish="brass" aria-pressed="false">Brass gold</button></div></fieldset>
 <fieldset id="reelFormats" class="reel-options"><legend>Video format</legend><div class="segments"><button data-layout="portrait" aria-pressed="true">Portrait 9:16</button><button data-layout="landscape" aria-pressed="false">Landscape 16:9</button></div></fieldset>
 <button class="primary" id="exportReel">Save print reel</button><a class="primary" hidden id="movieFile" download>Download video ↓</a>
-<button id="stillFromReel" class="link">Save a still ↓</button><button id="reelMusic" class="link reel-music">♫  Music</button><div class="reel-links"><button id="playReel" class="link">Play again ↻</button><button id="stripFromReel" class="link">Save photo strip ↓</button></div></div></div></dialog>
+<button id="stillFromReel" class="link">Save a still ↓</button><button id="reelMusic" class="link reel-music">♫  Music</button><div class="reel-links"><button id="playReel" class="link">Play again ↻</button></div><button id="stripFromReel" class="save-strip">Download four-photo strip</button><p id="reelSaveNote" class="save-note" role="status"></p></div></div></dialog>
 <dialog id="music" aria-labelledby="musicHeading"><div class="guide-head"><h2 id="musicHeading">Booth music</h2><button class="close" id="musicClose" aria-label="Close music player">×</button></div>
 <div id="musicSlot"></div>
 <p class="sub"><a href="https://open.spotify.com/track/6wn2nmFn3wDuiMldRiuRuL" target="_blank" rel="noopener noreferrer">Play on Spotify ↗</a>　<label for="musicFile" class="pick-file">Choose a local track</label><input id="musicFile" type="file" accept="audio/*" class="file"></p>
 <button id="restoreMusic" class="link" hidden>Restore Last Christmas</button><audio id="localMusic" controls loop hidden></audio>
 <button id="musicBack" class="primary">Close player</button></dialog>
 <div id="flashLight" aria-hidden="true"></div>
-<script type="module" src="./app.js?v=13"></script>
+<script type="module" src="./app.js?v=14"></script>
 </body></html>

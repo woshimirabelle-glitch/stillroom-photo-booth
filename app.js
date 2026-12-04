@@ -1,8 +1,8 @@
 import {t} from './locale.js?v=8';
 import {makeRenderer,makeTracker,make2DRenderer} from './portrait.js?v=8';
 import {unlockAudio,tick,shutter} from './sound.js';
-import {setupReel} from './reel.js?v=13';
-import {setupPrintroom} from './printroom.js?v=11';
+import {setupReel} from './reel.js?v=14';
+import {setupPrintroom} from './printroom.js?v=14';
 import {countSet} from './counts.js';
 
 const $=id=>document.getElementById(id);
@@ -12,6 +12,7 @@ let source=poster,mode='sample',phase='idle',cameraStream=null,epoch=0;
 let images=[],frameId=0,lastFrame=-1,lastDetect=-Infinity,lastVideoTime=-1;
 let captureTimer=0,flashTimer=0,lastSecond=-1,deadline=0,flashStarted=false;
 let framing='';
+let currentLens='user',currentDevice='',lensHint='',switching=false;
 const devicePortrait=matchMedia('(orientation: portrait) and (max-width: 900px)');
 let formatChosen=false,comparing=false,finishedSheet=null;
 const settings={tone:'warm',time:5,beauty:55,mirror:false,format:devicePortrait.matches?'portrait':'landscape'};
@@ -101,6 +102,11 @@ function update(){
     done:[sample?t('样片试拍完成','Sample session complete'):t('本组已拍好','Four photos taken'),sample?t('开启我的相机','Open my camera'):t('再拍一组','Take another set'),sample?t('再试一次样片','Try the samples again'):t('返回取景台','Back to the booth')]
   }[phase];
   $('status').textContent=words[0];primaryText(words[1]);$('secondary').textContent=words[2];
+  const tools=$('cameraTools'),flip=$('flipCamera');
+  tools.hidden=!(switching||(mode==='camera'&&['ready','paused','counting'].includes(phase)));
+  flip.disabled=phase!=='ready';
+  $('lensLabel').textContent=switching?t('切换镜头中…','Switching camera…'):lensHint||(currentLens==='environment'?t('后置镜头','Rear camera'):t('自拍镜头','Selfie camera'));
+  flip.textContent=currentLens==='environment'?t('切换到自拍','Switch to selfie'):t('切换到后置','Switch to rear');
   $('primary').disabled=phase==='opening';$('total').textContent=String(images.length);
   $('filmNo').textContent=String(Math.min(4,Math.max(1,phase==='done'?4:shot))).padStart(2,'0');
   $('tones').disabled=phase==='done';$('timers').disabled=['counting','paused','done'].includes(phase);
@@ -127,18 +133,58 @@ function sampleView(){
   aperture.style.aspectRatio='1.5';paint(true);
 }
 function showIdle(note=''){
-  epoch++;clearTiming();releaseCamera();
+  epoch++;switching=false;clearTiming();releaseCamera();
   mode='sample';phase='idle';sampleView();message(note);update();
 }
-async function openCamera(){
+function namedLens(label=''){
+  if(/back|rear|environment|后置|後置/i.test(label))return 'environment';
+  if(/front|user facing|selfie|前置/i.test(label))return 'user';
+  return '';
+}
+async function requestLens(lens,previous,id){
+  const media=navigator.mediaDevices;
+  if(!media?.getUserMedia)throw Error('secure');
+  const request=selector=>media.getUserMedia({audio:false,video:{
+    ...selector,width:{ideal:1920},resizeMode:{ideal:'none'}
+  }});
+  if(!previous)return request({facingMode:{ideal:lens}});
+  // Release the active stream before acquiring a different lens on mobile Safari.
+  let candidate;
+  try{
+    candidate=await request({facingMode:{exact:lens}});
+    const track=candidate.getVideoTracks()[0],info=track.getSettings();
+    const reported=info.facingMode||namedLens(track.label);
+    if((reported&&reported!==lens)||(!reported&&previous.device&&info.deviceId===previous.device)){
+      candidate.getTracks().forEach(track=>track.stop());
+    }else if(reported===lens||(info.deviceId&&info.deviceId!==previous.device)||media.getSupportedConstraints?.().facingMode){
+      return candidate;
+    }else candidate.getTracks().forEach(track=>track.stop());
+  }catch(error){
+    if(!['NotFoundError','OverconstrainedError','ConstraintNotSatisfiedError'].includes(error.name))throw error;
+  }
+  if(id!==epoch)throw Error('cancelled');
+  const cameras=(await media.enumerateDevices?.()||[]).filter(d=>d.kind==='videoinput'&&d.deviceId);
+  const other=cameras.filter(d=>d.deviceId!==previous.device);
+  const device=other.find(d=>namedLens(d.label)===lens)||
+    (previous.device&&cameras.length===2&&other.length===1&&!namedLens(other[0].label)?other[0]:null);
+  if(id!==epoch||!device)throw Error('lens');
+  const alternate=await request({deviceId:{exact:device.deviceId}});
+  const track=alternate.getVideoTracks()[0],info=track.getSettings();
+  const side=info.facingMode||namedLens(track.label);
+  if((info.deviceId&&info.deviceId!==device.deviceId)||(side&&side!==lens)){
+    alternate.getTracks().forEach(track=>track.stop());throw Error('lens');
+  }
+  return alternate;
+}
+async function openCamera(lens=currentLens,previous=null,recovery=null){
   clearTiming();releaseCamera();const id=++epoch;
-  phase='opening';message(t('在浏览器提示中允许使用摄像头。','Allow camera access when your browser asks.'));update();
+  switching=!!(previous||recovery);lensHint='';
+  phase='opening';message(switching?'':t('在浏览器提示中允许使用摄像头。','Allow camera access when your browser asks.'));update();
   let acquired;
   try{
-    if(!navigator.mediaDevices?.getUserMedia)throw Error('secure');
-    acquired=await navigator.mediaDevices.getUserMedia({audio:false,video:{
-      facingMode:{ideal:'user'},width:{ideal:1920},resizeMode:{ideal:'none'}
-    }});
+    acquired=recovery?.device
+      ?await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:recovery.device},width:{ideal:1920},resizeMode:{ideal:'none'}}})
+      :await requestLens(lens,previous,id);
     if(id!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}
     const track=acquired.getVideoTracks()[0];
     const zoom=track.getCapabilities?.().zoom;
@@ -149,7 +195,10 @@ async function openCamera(){
     cameraStream=acquired;video.srcObject=acquired;await video.play();
     if(id!==epoch)return;
     if(!video.videoWidth)throw Error('frame');
-    mode='camera';source=video;settings.mirror=acquired.getVideoTracks()[0].getSettings().facingMode!=='environment';
+    const info=track.getSettings();
+    currentLens=info.facingMode||namedLens(track.label)||lens;currentDevice=info.deviceId||'';
+    mode='camera';source=video;settings.mirror=currentLens!=='environment';switching=false;
+    if(recovery)lensHint=recovery.note;
     points=null;lastDetect=-Infinity;
     acquired.getVideoTracks()[0].addEventListener('ended',()=>{if(cameraStream===acquired)showIdle(t('相机连接已断开，可以重新开启。','The camera disconnected. Open it again to continue.'));},{once:true});
     phase='ready';framing='';message(t('先往后坐到腰线入镜。准备好后，点「开始自动连拍」。','Sit back until your waist is in view. When you are ready, tap “Take four photos”.'));
@@ -157,6 +206,12 @@ async function openCamera(){
     if(matchMedia('(max-width:740px)').matches)aperture.scrollIntoView({block:'center'});
   }catch(error){
     if(id!==epoch)return;
+    if(acquired&&acquired!==cameraStream)acquired.getTracks().forEach(track=>track.stop());
+    if(previous&&error.name!=='NotAllowedError'){
+      const unavailable=lens==='environment'?t('后置镜头不可用','Rear camera unavailable'):t('自拍镜头不可用','Selfie camera unavailable');
+      const active=previous.lens==='environment'?t('正在使用后置镜头','Using rear camera'):t('正在使用原镜头','Using original camera');
+      return openCamera(previous.lens,null,{...previous,note:unavailable+' · '+active});
+    }
     const notes={NotAllowedError:t('摄像头权限未开启。请在浏览器地址栏允许摄像头后重试，或先用样片试拍。','Allow camera access in your browser’s site settings and try again, or try the sample photos.'),NotFoundError:t('没有找到摄像头。接好设备后重试，或先用样片试拍。','Connect a camera and try again, or try the sample photos.'),NotReadableError:t('摄像头暂时无法读取。请关闭占用相机的应用后重试。','Another app may be using the camera. Close it and try again.'),secure:t('请用本地启动器打开自拍亭，或在 HTTPS 地址使用相机。','Open the booth with its local launcher or use its HTTPS address to access the camera.')};
     let note=notes[error.name]||notes[error.message]||t('相机暂时无法开启，可以重试或用样片试拍。','The camera could not open. Try again or use the sample photos.');
     if(/Instagram/i.test(navigator.userAgent)){
@@ -165,6 +220,10 @@ async function openCamera(){
     showIdle(note);
   }
 }
+$('flipCamera').onclick=()=>{
+  if(phase!=='ready'||mode!=='camera'||!cameraStream)return;
+  openCamera(currentLens==='environment'?'user':'environment',{lens:currentLens,device:currentDevice});
+};
 function startDemo(){
   epoch++;releaseCamera();clearTiming();mode='sample';phase='ready';sampleView();
   message(t('正在使用示范照片。可先试听快门、试调色，再保存样张。','Try the shutter sound and film colours, then save a sample print.'));update();
@@ -172,6 +231,7 @@ function startDemo(){
 function startSet(){
   if(!paint(true))return;
   comparing=false;finishedSheet=null;reel.clear();paperRoom.reset();images=[];$('results').hidden=true;
+  $('reopenPaper').textContent=t('查看本组相纸','Open this print');
   sessionPeople=partySize;sessionId=mode==='camera'&&$('countMe').checked&&crypto.randomUUID?crypto.randomUUID():null;capturedAt=new Date();
   beginPose();
   if(matchMedia('(max-width:740px)').matches)aperture.scrollIntoView({block:'center'});
@@ -232,7 +292,7 @@ function saveSheet(sheet,filename='Last Christmas Photo Booth.png'){
 const reel=setupReel({saveStrip:saveSheet,defaultLayout:()=>preview.width>preview.height?'landscape':'portrait',soundOn:()=>$('sound').checked,onExport:()=>paperRoom.markExported()});
 const paperRoom=setupPrintroom({
   onSeal:(sheet,style)=>{
-    finishedSheet=sheet;images=[];if(phase==='done')countSet(sessionId,sessionPeople,style);
+    finishedSheet=sheet;images=[];$('results').hidden=false;$('reopenPaper').textContent=t('保存本组照片','Save these photos');if(phase==='done')countSet(sessionId,sessionPeople,style);
     message(t('本组已定稿。可以保存或分享。','Your print is ready to save or share.'));update();
   },
   onReel:sheet=>reel.open(sheet,t('四格相纸 · 取片口','Four-frame strip · Print slot'))
